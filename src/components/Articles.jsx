@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -5,651 +6,406 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
-import { motion } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
 import { ArrowUpRight } from "lucide-react";
 
 import { articles as allArticles } from "@/data/articles";
 
+const slides = allArticles.slice(0, 5);
 
+export default function ArticleSection() {
+  const reduceMotion = useReducedMotion();
 
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
 
-
-export default function ArticleSection(){
-
-
-  const slides = allArticles.slice(0,5);
-
-
-  const [active,setActive] = useState(0);
-
-
-
-
-  useEffect(()=>{
-
-
-    if(slides.length <= 1) return;
-
-
-
-    const timer = setInterval(()=>{
-
-
-      setActive(
-        prev => (prev + 1) % slides.length
-      );
-
-
-    },5000);
-
-
-
-    return ()=>clearInterval(timer);
-
-
-
-  },[slides.length]);
-
-
-
-
-
+  const total = slides.length;
   const current = slides[active];
 
+  /* ========================================
+     AUTOPLAY
+  ======================================== */
 
-  if(!current) return null;
+  useEffect(() => {
+    if (
+      total <= 1 ||
+      reduceMotion ||
+      hovered ||
+      focused
+    ) {
+      return;
+    }
 
+    const timer = setInterval(() => {
+      setActive((prev) => (prev + 1) % total);
+    }, 5000);
 
+    return () => clearInterval(timer);
+  }, [total, reduceMotion, hovered, focused]);
 
-
-
+  if (!current) return null;
 
   return (
-
     <section
+      id="articles"
+      aria-labelledby="articles-title"
       className="section-space bg-white"
     >
+      <div className="container-main">
 
-
-
-
-      <div
-        className="
-        mx-auto
-
-        max-w-7xl
-
-        px-6
-        lg:px-8
-        "
-      >
-
-
-
-
-
-
-
-        {/* HEADER */}
-
+        {/* ========================================
+            HEADER
+        ======================================== */}
 
         <div
           className="
-          mb-16
+            mb-12
 
-          flex
-          flex-col
+            flex flex-col
+            gap-6
 
-          gap-8
-
-          md:flex-row
-          md:items-end
-          md:justify-between
+            md:flex-row
+            md:items-end
+            md:justify-between
           "
         >
-
-
-
-
-          <div>
-
+          <h2
+            id="articles-title"
+            className="heading-xl"
+          >
+            Latest
 
             <span
               className="
-              mb-5
-
-              inline-flex
-
-              rounded-full
-
-              border
-              border-neutral-200
-
-              px-5
-              py-2
-
-              text-xs
-              font-semibold
-
-              tracking-[0.25em]
-
-              text-[#C9A646]
+                block
+                text-[var(--color-brand-ink)]
               "
             >
-
-              INSIGHTS
-
-
+              Articles.
             </span>
-
-
-
-
-
-
-
-            <h2
-              className="
-              text-5xl
-              md:text-7xl
-
-              font-semibold
-
-              leading-none
-
-              tracking-[-0.06em]
-
-              text-neutral-950
-              "
-            >
-
-              Latest
-
-              <br/>
-
-
-              <span
-                className="
-                text-[#C9A646]
-                "
-              >
-
-                Articles
-
-              </span>
-
-
-            </h2>
-
-
-
-          </div>
-
-
-
-
-
-
-
-
+          </h2>
 
           <p
             className="
-            rounded-full
+              w-fit
+              rounded-full
 
-            border
-            border-neutral-200
+              border
+              border-[var(--color-border)]
 
-            px-5
-            py-2
+              px-4 py-2
 
-            text-sm
-
-            text-neutral-500
+              text-xs font-medium
+              text-muted
             "
           >
-
             Updated {current.date}
-
-
           </p>
-
-
-
-
-
         </div>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* GRID */}
-
-
+        {/* ========================================
+            ARTICLE GRID
+        ======================================== */}
 
         <div
+          role="region"
+          aria-label="Latest articles"
+          aria-roledescription="carousel"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={(event) => {
+            if (
+              !event.currentTarget.contains(
+                event.relatedTarget
+              )
+            ) {
+              setFocused(false);
+            }
+          }}
           className="
-          grid
+            grid gap-5
 
-          gap-6
-
-          md:grid-cols-2
+            md:grid-cols-2
+            lg:gap-6
           "
         >
 
+          {/* ========================================
+              CONTENT CARD
+          ======================================== */}
 
-
-
-
-
-
-
-          {/* CONTENT CARD */}
-
-
-          <motion.div
-
-
-            key={current.slug}
-
-
-            initial={{
-              opacity:0,
-              y:30,
-            }}
-
-
-            animate={{
-              opacity:1,
-              y:0,
-            }}
-
-
-            transition={{
-              duration:.5,
-            }}
-
-
-
-
+          <div
             className="
-            flex
+              flex min-h-[420px]
+              flex-col justify-between
 
-            min-h-[520px]
+              rounded-[var(--radius-lg)]
 
-            flex-col
-            justify-between
+              border
+              border-[var(--color-border)]
 
+              bg-white
 
-            rounded-[32px]
+              p-7
+              lg:min-h-[480px]
+              lg:p-10
 
-            border
-            border-neutral-200
-
-            bg-white
-
-
-            p-8
-            lg:p-12
-
-
-            transition
-
-
-            hover:shadow-[0_24px_60px_rgba(0,0,0,.06)]
+              transition-colors
+              hover:border-[var(--color-brand)]
             "
           >
+            <motion.div
+              key={current.slug}
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, y: 12 }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.4,
+                ease: "easeOut",
+              }}
+            >
 
-
-
-
-
-
-            <div>
-
+              {/* ARTICLE DATE */}
 
               <span
                 className="
-                text-sm
-
-                text-neutral-400
+                  text-xs
+                  font-medium
+                  text-muted
                 "
               >
-
                 {current.date}
-
-
               </span>
 
-
-
-
-
-
-
-
+              {/* ARTICLE TITLE */}
 
               <Link
-
                 href={`/article/${current.slug}`}
-
-
-                className="
-                group
-                "
+                className="group block"
               >
-
-
-
                 <h3
                   className="
-                  mt-12
-
-                  max-w-xl
-
-                  text-4xl
-                  lg:text-5xl
-
-                  font-semibold
-
-                  leading-tight
-
-                  tracking-[-0.05em]
-
-                  text-neutral-950
-                  "
-                >
-
-
-                  {current.title}
-
-
-                </h3>
-
-
-
-
-
-
-
-
-                {current.description && (
-
-
-                  <p
-                    className="
                     mt-8
 
-                    max-w-lg
+                    text-3xl
+                    font-semibold
 
-                    leading-8
+                    leading-[1.2]
+                    tracking-[-0.045em]
 
-                    text-neutral-500
+                    text-[var(--color-foreground)]
 
-                    line-clamp-3
+                    transition-colors
+                    group-hover:text-[var(--color-brand-ink)]
+
+                    lg:text-4xl
+                  "
+                >
+                  {current.title}
+                </h3>
+
+                {/* ARTICLE DESCRIPTION */}
+
+                {current.description && (
+                  <p
+                    className="
+                      mt-5
+
+                      max-w-lg
+
+                      text-sm
+                      leading-7
+
+                      text-muted
+
+                      line-clamp-4
+
+                      lg:text-base
+                      lg:leading-8
                     "
                   >
-
-
                     {current.description}
-
-
-
                   </p>
-
-
                 )}
-
-
-
-
-
-
-
               </Link>
+            </motion.div>
 
-
-
-
-            </div>
-
-
-
-
-
-
-
-
-
-
-            {/* BOTTOM */}
-
+            {/* ========================================
+                CARD FOOTER
+            ======================================== */}
 
             <div
               className="
-              flex
-              items-center
-              justify-between
+                mt-10
 
-              gap-8
+                flex items-center
+                justify-between
+
+                gap-6
               "
             >
 
-
-
-
+              {/* PAGINATION */}
 
               <div
-                className="
-                flex
-                gap-2
-                "
+                role="group"
+                aria-label="Select article"
+                className="flex items-center gap-1"
               >
-
-
-
-                {slides.map((_,i)=>(
-
-
+                {slides.map((article, index) => (
                   <button
+                    key={article.slug}
+                    type="button"
+                    onClick={() => setActive(index)}
+                    aria-label={`Show article ${index + 1}`}
+                    aria-pressed={index === active}
+                    className="
+                      flex h-9 min-w-6
 
-                    key={i}
+                      items-center
+                      justify-center
 
-                    onClick={()=>setActive(i)}
+                      rounded-md
+                    "
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`
+                        h-1.5
+                        rounded-full
 
+                        motion-safe:transition-all
+                        duration-300
 
-                    className={`
-                    h-2
-
-                    rounded-full
-
-                    transition-all
-
-
-                    ${
-                      i === active
-
-                      ?
-
-                      `
-                      w-8
-                      bg-[#C9A646]
-                      `
-
-                      :
-
-                      `
-                      w-2
-                      bg-neutral-300
-                      `
-                    }
-
-                    `}
-                  />
-
-
+                        ${
+                          index === active
+                            ? `
+                              w-8
+                              bg-[var(--color-brand)]
+                            `
+                            : `
+                              w-2
+                              bg-[var(--color-border)]
+                            `
+                        }
+                      `}
+                    />
+                  </button>
                 ))}
-
-
-
               </div>
 
-
-
-
-
-
+              {/* READ ARTICLE BUTTON */}
 
               <Link
-
                 href={`/article/${current.slug}`}
-
+                aria-label={`Read ${current.title}`}
                 className="
-                group
+                  group
 
-                flex
+                  flex size-12
+                  shrink-0
 
-                h-12
-                w-12
+                  items-center
+                  justify-center
 
-                items-center
-                justify-center
+                  rounded-full
 
-                rounded-full
+                  bg-[var(--color-brand)]
+                  text-[var(--color-on-brand)]
 
-                bg-neutral-950
+                  transition-colors
 
-                text-white
-
-                transition
-
-                hover:bg-[#C9A646]
+                  hover:bg-[var(--color-brand-hover)]
                 "
               >
-
-
                 <ArrowUpRight
-
-                  size={18}
-
+                  size={20}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
                   className="
-                  transition
+                    motion-safe:transition-transform
 
-                  group-hover:translate-x-1
-                  group-hover:-translate-y-1
+                    motion-safe:group-hover:translate-x-0.5
+                    motion-safe:group-hover:-translate-y-0.5
                   "
-
                 />
-
-
               </Link>
-
-
-
-
-
             </div>
+          </div>
 
-
-
-
-
-
-
-
-          </motion.div>
-
-
-
-
-
-
-
-
-
-
-
-
-          {/* IMAGE */}
-
+          {/* ========================================
+              ARTICLE IMAGE
+          ======================================== */}
 
           <Link
-
             href={`/article/${current.slug}`}
-
-
+            aria-label={`Read ${current.title}`}
             className="
-            group
+              group relative
+              block
 
-            relative
+              min-h-[300px]
 
-            min-h-[520px]
+              overflow-hidden
 
-            overflow-hidden
+              rounded-[var(--radius-lg)]
 
-            rounded-[32px]
+              border
+              border-[var(--color-border)]
 
-            border
-            border-neutral-200
+              bg-[var(--color-surface-alt)]
 
-            bg-neutral-100
+              md:min-h-full
             "
           >
+            <motion.div
+              key={current.slug}
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0.5 }
+              }
+              animate={{ opacity: 1 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.5,
+              }}
+              className="absolute inset-0"
+            >
+              <Image
+                src={current.image}
+                alt={current.title}
+                fill
+                sizes="
+                  (min-width: 1280px) 560px,
+                  (min-width: 768px) 50vw,
+                  100vw
+                "
+                className="
+                  object-cover
 
+                  motion-safe:transition-transform
+                  motion-safe:duration-700
 
-
-            <Image
-
-              src={current.image}
-
-              alt={current.title}
-
-              fill
-
-
-              className="
-              object-cover
-
-              transition-transform
-              duration-700
-
-              group-hover:scale-105
-              "
-
-            />
-
-
-
+                  motion-safe:group-hover:scale-[1.03]
+                "
+              />
+            </motion.div>
           </Link>
 
-
-
-
-
-
         </div>
-
-
-
       </div>
-
-
-
     </section>
-
-
   );
-
-
 }

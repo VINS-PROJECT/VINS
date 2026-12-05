@@ -1,1023 +1,349 @@
+
 "use client";
 
 import { useState } from "react";
-
+import { motion, useReducedMotion } from "framer-motion";
 import {
   User,
   Mail,
+  Phone,
   MessageSquare,
   ArrowUpRight,
-  Phone,
-  MapPin,
-  CheckCircle,
 } from "lucide-react";
 
-import { motion } from "framer-motion";
-
-
-
-
-
-
-
-export default function ContactPage(){
-
-
-  const [form,setForm] = useState({
-
-    name:"",
-
-    email:"",
-
-    message:"",
-
-  });
-
-
-
-
-  const [loading,setLoading] =
-    useState(false);
-
-
-
-  const [success,setSuccess] =
-    useState(false);
-
-
-
-
-
-
-
-
-  const handleChange = (e)=>{
-
-
-    setForm({
-
-      ...form,
-
-
-      [e.target.name]:
-        e.target.value,
-
-    });
-
-
-  };
-
-
-
-
-
-
-
-
-  const handleSubmit = (e)=>{
-
-
-    e.preventDefault();
-
-
-
-    setLoading(true);
-
-
-
-
-    setTimeout(()=>{
-
-
-      setLoading(false);
-
-
-      setSuccess(true);
-
-
-
-      setForm({
-
-        name:"",
-
-        email:"",
-
-        message:"",
-
-      });
-
-
-
-    },1200);
-
-
-
-  };
-
-
-
-
-
-
-
-
+const contactInfo = [
+  {
+    title: "Email",
+    value: "vin.simorangkir81@gmail.com",
+    href: "mailto:vin.simorangkir81@gmail.com",
+    icon: Mail,
+  },
+  {
+    title: "Phone",
+    value: "+62 822-8251-2619",
+    href: "tel:+6282282512619",
+    icon: Phone,
+  },
+];
+
+const initialForm = {
+  name: "",
+  email: "",
+  message: "",
+};
+
+const inputClass = `
+  w-full
+  rounded-[var(--radius-sm)]
+  border border-[var(--color-border)]
+  bg-white
+  pl-12 pr-4 py-3.5
+  text-sm
+  text-[var(--color-foreground)]
+  placeholder:text-[var(--color-muted)]
+  outline-none
+  transition-colors
+  focus:border-[var(--color-brand)]
+  focus:ring-2
+  focus:ring-[var(--color-brand)]/10
+`;
+
+export default function ContactPage() {
+  const reduceMotion = useReducedMotion();
+
+  const [form, setForm] = useState(initialForm);
+  const [notice, setNotice] = useState(false);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setNotice(false);
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${form.name}`
+    );
+
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+    );
+
+    window.location.href =
+      `mailto:vin.simorangkir81@gmail.com?subject=${subject}&body=${body}`;
+
+    setNotice(true);
+  }
 
   return (
-
-    <section
+    <main
       className="
-      section-space
-
-      bg-white
+        section-space
+        bg-white font-sans
+        text-[var(--color-foreground)]
       "
     >
-
-
-
-      <div
-        className="
-        container-main
-        "
-      >
-
-
-
-
-
-
-
-
-        {/* HEADER */}
-
-
-
-        <motion.div
-
-
-          initial={{
-            opacity:0,
-            y:30,
+      <div className="container-main">
+        <motion.header
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.5,
+            ease: "easeOut",
           }}
-
-
-
-          animate={{
-            opacity:1,
-            y:0,
-          }}
-
-
-
-          className="
-          mb-16
-
-          max-w-3xl
-          "
+          className="mb-10 lg:mb-14"
         >
-
-
-
-
-
-
-          <span
-            className="
-            mb-6
-
-
-            inline-flex
-
-
-            rounded-full
-
-
-
-            border
-            border-neutral-200
-
-
-            px-5
-            py-2
-
-
-
-            text-xs
-
-            font-semibold
-
-            tracking-[0.25em]
-
-
-            text-[#C9A646]
-            "
-          >
-
-            CONTACT
-
-
-          </span>
-
-
-
-
-
-
-
-
-
-          <h1
-            className="
-            text-5xl
-            md:text-7xl
-
-
-            font-semibold
-
-
-            tracking-[-0.06em]
-
-
-            text-neutral-950
-            "
-          >
-
-            Let's Build
-
-            <br />
-
-
-            <span
-              className="
-              text-[#C9A646]
-              "
-            >
-
-              Together.
-
-
+          <h1 className="display">
+            Contact
+            <span className="text-[var(--color-brand-ink)]">
+              .
             </span>
-
-
-
           </h1>
-
-
-
-
-
-
-
-
-
-          <p
-            className="
-            mt-8
-
-
-            max-w-xl
-
-
-            leading-8
-
-
-            text-neutral-500
-            "
-          >
-
-            Have an idea, opportunity, or collaboration?
-            Feel free to reach out and create something meaningful.
-
-
-          </p>
-
-
-
-
-
-        </motion.div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* CONTENT */}
-
-
+        </motion.header>
 
         <div
           className="
-          grid
-
-          gap-8
-
-          lg:grid-cols-[0.8fr_1.2fr]
+            grid items-start gap-6
+            lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]
+            lg:gap-10
           "
         >
-
-
-
-
-
-
-
-          {/* LEFT INFO */}
-
-
-
-          <div
-            className="
-            space-y-5
-            "
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.45,
+              delay: reduceMotion ? 0 : 0.1,
+              ease: "easeOut",
+            }}
+            className="grid min-w-0 gap-5"
           >
-
-
-
-
-
-
-
-            <InfoCard
-
-              icon={<Mail size={20}/>}
-
-              title="Email"
-
-              value="vin.simorangkir81@gmail.com"
-
-            />
-
-
-
-
-
-
-
-            <InfoCard
-
-              icon={<Phone size={20}/>}
-
-              title="Phone"
-
-              value="+62 822-8251-2619"
-
-            />
-
-
-
-
-
-
-
-
-            <InfoCard
-
-              icon={<MapPin size={20}/>}
-
-              title="Location"
-
-              value="Indonesia"
-
-            />
-
-
-
-
-
-
-
-
-            <div
-              className="
-              rounded-[28px]
-
-
-              border
-              border-neutral-200
-
-
-              p-7
-              "
-            >
-
-
-
-              <p
-                className="
-                text-sm
-
-                text-neutral-400
-                "
-              >
-
-                Availability
-
-
-              </p>
-
-
-
-
-
-              <div
-                className="
-                mt-3
-
-                flex
-
-                items-center
-                gap-2
-                "
-              >
-
-
-                <span
-                  className="
-                  h-2
-                  w-2
-
-                  rounded-full
-
-                  bg-[#C9A646]
-                  "
-                />
-
-
-
-                <span
-                  className="
-                  font-semibold
-                  "
-                >
-
-                  Open for Opportunities
-
-
-                </span>
-
-
-
-
-              </div>
-
-
-
-            </div>
-
-
-
-
-
-          </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-          {/* FORM */}
-
-
-          <form
-
+            {contactInfo.map((item) => (
+              <InfoCard
+                key={item.title}
+                {...item}
+              />
+            ))}
+          </motion.div>
+
+          <motion.form
             onSubmit={handleSubmit}
-
-
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: reduceMotion ? 0 : 0.5,
+              delay: reduceMotion ? 0 : 0.15,
+              ease: "easeOut",
+            }}
             className="
-            rounded-[32px]
-
-
-            border
-            border-neutral-200
-
-
-            p-8
-            md:p-10
+              min-w-0
+              rounded-[var(--radius-lg)]
+              border border-[var(--color-border)]
+              bg-white
+              p-6 sm:p-8 lg:p-10
             "
           >
-
-
-
-
-
-
-
-            {success && (
-
-
-              <div
-                className="
-                mb-6
-
-                flex
-
-                items-center
-                gap-2
-
-
-                rounded-2xl
-
-
-                bg-green-50
-
-
-                px-5
-                py-4
-
-
-                text-sm
-
-                text-green-700
-                "
-              >
-
-
-                <CheckCircle size={18}/>
-
-
-                Message sent successfully.
-
-
-
-              </div>
-
-
-
-            )}
-
-
-
-
-
-
-
-
-
-
-
-            <Input
-
-
-              icon={<User size={18}/>}
-
-
-              name="name"
-
-
-              placeholder="Your Name"
-
-
-              value={form.name}
-
-
-              onChange={handleChange}
-
-
-            />
-
-
-
-
-
-
-
-            <Input
-
-
-              icon={<Mail size={18}/>}
-
-
-              name="email"
-
-              type="email"
-
-
-              placeholder="Your Email"
-
-
-              value={form.email}
-
-
-              onChange={handleChange}
-
-
-            />
-
-
-
-
-
-
-
-
-
-
-
-            <div
-              className="
-              relative
-
-              mb-5
-              "
-            >
-
-
-              <span
-                className="
-                absolute
-
-                left-5
-                top-5
-
-
-                text-neutral-400
-                "
-              >
-
-                <MessageSquare size={18}/>
-
-
-              </span>
-
-
-
-
-
-
-
-              <textarea
-
-                name="message"
-
-                rows={6}
-
-
-                required
-
-
-                placeholder="Tell me about your idea..."
-
-
-                value={form.message}
-
-
+            <h2 className="mb-8 text-2xl font-semibold tracking-tight">
+              Send a Message
+            </h2>
+
+            <div className="space-y-5">
+              <Input
+                icon={User}
+                label="Your Name"
+                name="name"
+                type="text"
+                placeholder="Enter your name"
+                autoComplete="name"
+                value={form.name}
                 onChange={handleChange}
-
-
-
-                className="
-                w-full
-
-
-                resize-none
-
-
-
-                rounded-2xl
-
-
-
-                border
-                border-neutral-200
-
-
-                px-14
-                py-5
-
-
-                text-sm
-
-
-
-                outline-none
-
-
-
-                focus:border-black
-                "
-
               />
 
+              <Input
+                icon={Mail}
+                label="Your Email"
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                autoComplete="email"
+                value={form.email}
+                onChange={handleChange}
+              />
 
+              <div>
+                <label
+                  htmlFor="message"
+                  className="mb-2 block text-sm font-medium"
+                >
+                  Message
+                </label>
 
+                <div className="relative">
+                  <MessageSquare
+                    size={18}
+                    strokeWidth={1.7}
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute left-4 top-4
+                      text-[var(--color-muted)]
+                    "
+                  />
+
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={6}
+                    required
+                    maxLength={3000}
+                    placeholder="Write your message..."
+                    value={form.message}
+                    onChange={handleChange}
+                    className={`
+                      ${inputClass}
+                      min-h-[160px]
+                      resize-y
+                    `}
+                  />
+                </div>
+              </div>
             </div>
 
-
-
-
-
-
-
-
-
-
-
             <button
-
-              disabled={loading}
-
-
-              className="
-              flex
-
-              w-full
-
-
-              items-center
-              justify-center
-              gap-2
-
-
-
-              rounded-full
-
-
-              bg-black
-
-
-              py-4
-
-
-
-              text-sm
-
-              font-semibold
-
-
-              text-white
-
-
-              transition
-
-
-
-              hover:bg-[#C9A646]
-
-
-              disabled:opacity-50
-              "
+              type="submit"
+              className="btn btn-primary group mt-6 w-full"
             >
+              Send Message
 
-
-
-              {
-
-                loading
-
-                ?
-
-                "Sending..."
-
-                :
-
-                <>
-
-                Send Message
-
-                <ArrowUpRight size={16}/>
-
-                </>
-
-              }
-
-
-
-
+              <ArrowUpRight
+                size={17}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                className="
+                  motion-safe:transition-transform
+                  motion-safe:group-hover:translate-x-0.5
+                  motion-safe:group-hover:-translate-y-0.5
+                "
+              />
             </button>
 
+            {notice && (
+              <p
+                role="status"
+                className="mt-4 text-sm leading-6 text-muted"
+              >
+                Please complete and send your message
+                using your email application.
+              </p>
+            )}
+          </motion.form>
+        </div>
+      </div>
+    </main>
+  );
+}
 
+function Input({ icon: Icon, label, name, ...props }) {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-sm font-medium"
+      >
+        {label}
+      </label>
 
+      <div className="relative">
+        <Icon
+          size={18}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute left-4 top-1/2
+            -translate-y-1/2
+            text-[var(--color-muted)]
+          "
+        />
 
+        <input
+          id={name}
+          name={name}
+          required
+          {...props}
+          className={inputClass}
+        />
+      </div>
+    </div>
+  );
+}
 
-          </form>
-
-
-
-
+function InfoCard({ icon: Icon, title, value, href }) {
+  return (
+    <a
+      href={href}
+      className="
+        group block min-w-0
+        rounded-[var(--radius-lg)]
+        border border-[var(--color-border)]
+        bg-white
+        p-6 lg:p-8
+        transition-colors
+        hover:border-[var(--color-brand)]
+      "
+    >
+      <div className="flex items-center justify-between gap-4">
+        <div
+          className="
+            grid size-12 shrink-0
+            place-items-center
+            rounded-[var(--radius-md)]
+            bg-[var(--color-brand-soft)]
+            text-[var(--color-brand-ink)]
+            transition-colors
+            group-hover:bg-[var(--color-brand)]
+            group-hover:text-[var(--color-on-brand)]
+          "
+        >
+          <Icon
+            size={22}
+            strokeWidth={1.7}
+            aria-hidden="true"
+          />
         </div>
 
-
-
-
-
+        <ArrowUpRight
+          size={19}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          className="
+            text-[var(--color-muted)]
+            transition-colors
+            group-hover:text-[var(--color-brand-ink)]
+          "
+        />
       </div>
 
-
-    </section>
-
-  );
-
-
-}
-
-
-
-
-
-
-
-
-
-function Input({
-  icon,
-  ...props
-}){
-
-
-  return (
-
-    <div
-      className="
-      relative
-
-      mb-5
-      "
-    >
-
-
-
-      <span
-        className="
-        absolute
-
-        left-5
-        top-1/2
-
-
-        -translate-y-1/2
-
-
-        text-neutral-400
-        "
-      >
-
-        {icon}
-
-
-      </span>
-
-
-
-
-
-      <input
-
-
-        required
-
-
-        {...props}
-
-
-        className="
-        w-full
-
-
-        rounded-2xl
-
-
-        border
-        border-neutral-200
-
-
-        px-14
-        py-5
-
-
-        text-sm
-
-
-        outline-none
-
-
-
-        focus:border-black
-        "
-      />
-
-
-
-    </div>
-
-  );
-
-
-}
-
-
-
-
-
-
-
-
-function InfoCard({
-  icon,
-  title,
-  value,
-}){
-
-
-  return (
-
-    <div
-      className="
-      rounded-[28px]
-
-      border
-      border-neutral-200
-
-
-      p-7
-      "
-    >
-
-
-
-      <div
-        className="
-        mb-5
-
-        flex
-
-        h-12
-        w-12
-
-        items-center
-        justify-center
-
-
-        rounded-full
-
-
-        bg-black
-
-
-        text-white
-        "
-      >
-
-        {icon}
-
-
-      </div>
-
-
-
-
-
-
-      <p
-        className="
-        text-sm
-
-        text-neutral-400
-        "
-      >
-
+      <p className="mt-5 text-sm text-muted">
         {title}
-
-
       </p>
 
-
-
-
-      <h3
+      <h2
         className="
-        mt-2
-
-        font-semibold
+          mt-2 break-all
+          text-base font-semibold
+          tracking-tight sm:text-lg
         "
       >
-
         {value}
-
-
-      </h3>
-
-
-
-    </div>
-
+      </h2>
+    </a>
   );
-
-
 }

@@ -1,357 +1,257 @@
+
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
+const partners = [
+  {
+    name: "Telkom Indonesia",
+    image: "/Logos/Partners/telkom.png",
+  },
+  {
+    name: "Institut Teknologi Sumatera",
+    image: "/Logos/Partners/itera.png",
+  },
+  {
+    name: "Digistar Class",
+    image: "/Logos/Partners/digistar.png",
+  },
+  {
+    name: "Duta Potensi Pemuda Indonesia",
+    image: "/Logos/Partners/dppi.png",
+  },
+];
+
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+
   return (
-    <section className="relative min-h-screen overflow-hidden bg-white">
-
-      {/* BACKGROUND */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#f7efd8,transparent_35%)]" />
-
-
+    <section
+      id="home"
+      aria-labelledby="hero-title"
+      className="
+        relative w-full overflow-hidden
+        bg-white font-sans
+        text-[var(--color-foreground)]
+      "
+    >
       <div
         className="
-        relative
-        mx-auto
-        grid
-        min-h-screen
-        max-w-[1400px]
-        items-center
-        gap-20
-        px-6
-        py-28
-        lg:grid-cols-2
-        lg:px-20
+          container-main
+          grid min-h-[calc(100svh_-_var(--navbar-height))]
+          items-center gap-12
+          pb-12 pt-28
+          lg:grid-cols-[1.15fr_0.85fr]
+          lg:gap-20 lg:pb-16 lg:pt-32
         "
       >
-
-
-        {/* LEFT */}
-
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 16 }
+          }
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="max-w-3xl"
+          transition={{
+            duration: reduceMotion ? 0 : 0.5,
+            ease: "easeOut",
+          }}
+          className="min-w-0"
         >
-
-
-          {/* TAG */}
-
-          <div
-            className="
-            mb-8
-            inline-flex
-            items-center
-            gap-3
-            rounded-full
-            border
-            border-neutral-200
-            bg-white/70
-            px-5
-            py-2
-            backdrop-blur
-            "
-          >
-
-            <span
-              className="
-              h-2
-              w-2
-              rounded-full
-              bg-[#C9A646]
-              "
-            />
-
-            <span
-              className="
-              text-xs
-              font-semibold
-              tracking-[0.25em]
-              text-neutral-600
-              "
-            >
-              VINS DIGITAL EXPERIENCE
-            </span>
-
-          </div>
-
-
-
-          {/* TITLE */}
-
           <h1
+            id="hero-title"
             className="
-            text-[52px]
-            font-semibold
-            leading-[0.95]
-            tracking-[-0.06em]
-            text-neutral-950
-
-            md:text-[78px]
-            lg:text-[88px]
+              text-[clamp(3rem,5.5vw,5.5rem)]
+              font-semibold
+              leading-[1.08]
+              tracking-[-0.065em]
             "
           >
-
-            Design.
-            <br />
-
-            Build.
-            <br />
-
-            Create
-            <br />
+            Design with
+            <br className="hidden sm:block" />
+            {" "}purpose.
 
             <span
               className="
-              bg-gradient-to-r
-              from-[#C9A646]
-              to-[#8b7435]
-              bg-clip-text
-              text-transparent
+                mt-1 block
+                text-[var(--color-brand-ink)]
               "
             >
-              Impact.
+              Create with intention.
             </span>
-
           </h1>
 
-
-
-          {/* DESC */}
-
-          <p
-            className="
-            mt-8
-            max-w-xl
-            text-[17px]
-            leading-8
-            text-neutral-500
-            "
-          >
-
-            I'm Kevin Simorangkir — a digital creator focused on
-            building meaningful experiences through UI/UX design,
-            technology, and creative solutions.
-
+          <p className="body-large mt-7 max-w-[52ch]">
+            I&apos;m{" "}
+            <span
+              className="
+                font-semibold
+                text-[var(--color-foreground)]
+              "
+            >
+              Kevin Simorangkir
+            </span>
+            , an informatics graduate exploring the
+            intersection of design, technology, and data
+            to create meaningful digital experiences.
           </p>
 
-
-
-
-          {/* ACTION */}
-
-          <div
-            className="
-            mt-10
-            flex
-            flex-wrap
-            gap-4
-            "
-          >
-
-
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Link
-
               href="/projects"
-
-              className="
-              group
-              flex
-              items-center
-              gap-2
-              rounded-full
-              bg-neutral-950
-              px-7
-              py-4
-              text-sm
-              font-medium
-              text-white
-              transition
-
-              hover:bg-[#C9A646]
-              "
+              className="btn btn-primary group"
             >
-
               View Projects
 
-
               <ArrowUpRight
-                size={16}
+                size={17}
+                strokeWidth={1.8}
+                aria-hidden="true"
                 className="
-                transition
-                group-hover:translate-x-1
-                group-hover:-translate-y-1
+                  motion-safe:transition-transform
+                  motion-safe:group-hover:-translate-y-0.5
+                  motion-safe:group-hover:translate-x-0.5
                 "
               />
-
             </Link>
-
-
 
             <Link
-
               href="/about"
-
-              className="
-              rounded-full
-              border
-              border-neutral-300
-              px-7
-              py-4
-              text-sm
-              font-medium
-              text-neutral-900
-              transition
-
-              hover:border-neutral-900
-              "
+              className="btn btn-secondary"
             >
-
               About Me
-
             </Link>
-
-
-
           </div>
-
-
-
         </motion.div>
 
-
-
-
-
-        {/* RIGHT IMAGE */}
-
-        <motion.div
-
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
-
+        <motion.figure
+          initial={
+            reduceMotion
+              ? false
+              : { opacity: 0, y: 20 }
+          }
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.6,
+            delay: reduceMotion ? 0 : 0.1,
+            ease: "easeOut",
+          }}
           className="
-          relative
-          hidden
-          justify-center
-          lg:flex
+            mx-auto w-full max-w-[440px]
+            lg:mx-0 lg:justify-self-end
           "
         >
-
-
-          {/* IMAGE WRAPPER */}
-
           <div
             className="
-            relative
-            h-[620px]
-            w-full
-            overflow-hidden
-            rounded-[40px]
-            border
-            border-neutral-200
-            bg-gradient-to-b
-            from-neutral-50
-            to-[#f6f0df]
+              relative aspect-[4/5]
+              overflow-hidden
+              rounded-[var(--radius-lg)]
+              bg-[var(--color-surface-alt)]
             "
           >
-
-
             <Image
-
               src="/hero.png"
-
               alt="Kevin Simorangkir"
-
               fill
-
               priority
-
-              className="
-              object-contain
-              object-bottom
-              "
+              sizes="(max-width: 480px) 100vw, 440px"
+              className="object-contain object-bottom"
             />
 
-
-
+            <div
+              aria-hidden="true"
+              className="
+                absolute bottom-0 left-0
+                h-1 w-20
+                bg-[var(--color-brand)]
+              "
+            />
           </div>
-
-
-
-
-
-          {/* CARD */}
-
-          <motion.div
-
-            initial={{ opacity:0, y:30 }}
-
-            animate={{ opacity:1, y:0 }}
-
-            transition={{ delay:.4 }}
-
-
-            className="
-            absolute
-            -bottom-6
-            left-10
-
-            rounded-3xl
-            border
-            border-white/50
-
-            bg-white/70
-            px-8
-            py-6
-
-            shadow-[0_20px_60px_rgba(0,0,0,0.08)]
-            backdrop-blur-xl
-            "
-          >
-
-
-            <h3
-              className="
-              text-4xl
-              font-semibold
-              tracking-tight
-              text-neutral-950
-              "
-            >
-              20+
-            </h3>
-
-
-            <p
-              className="
-              mt-1
-              text-sm
-              text-neutral-500
-              "
-            >
-              Digital Projects
-            </p>
-
-
-
-          </motion.div>
-
-
-
-
-        </motion.div>
-
-
-
+        </motion.figure>
       </div>
 
+      {partners.length > 0 && (
+        <div
+          role="region"
+          aria-label="Organizations and experiences"
+          className="relative w-full py-8 lg:py-12"
+        >
+          <button
+            type="button"
+            onClick={() => setPaused((prev) => !prev)}
+            className="
+              sr-only
+              focus:not-sr-only
+              focus:absolute
+              focus:left-4
+              focus:top-0
+              focus:z-10
+              focus:rounded-md
+              focus:bg-white
+              focus:px-3
+              focus:py-2
+              motion-reduce:hidden
+            "
+          >
+            {paused ? "Resume carousel" : "Pause carousel"}
+          </button>
+
+          <div className="partner-carousel">
+            <div
+              className="partner-track"
+              style={{
+                animationPlayState: paused
+                  ? "paused"
+                  : undefined,
+              }}
+            >
+              {[0, 1].map((group) => (
+                <div
+                  key={group}
+                  aria-hidden={group === 1 ? true : undefined}
+                  className={
+                    group === 1
+                      ? "partner-group partner-duplicate"
+                      : "partner-group"
+                  }
+                >
+                  {partners.map((partner) => (
+                    <div
+                      key={partner.name}
+                      className="
+                        flex h-20 w-36 shrink-0
+                        items-center justify-center
+                        sm:w-44 lg:w-48
+                      "
+                    >
+                      <Image
+                        src={partner.image}
+                        alt={group === 1 ? "" : partner.name}
+                        width={192}
+                        height={80}
+                        className="
+                          h-14 w-full
+                          object-contain
+                          opacity-60 grayscale
+                          motion-safe:transition-all
+                          motion-safe:duration-300
+                          hover:opacity-100
+                          hover:grayscale-0
+                        "
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

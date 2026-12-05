@@ -1,4 +1,3 @@
-"use client";
 
 import Hero from "@/components/Hero";
 import Articles from "@/components/Articles";
@@ -9,9 +8,9 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Articles />
       <Experience />
       <Skills />
-      <Articles />
     </>
   );
 }

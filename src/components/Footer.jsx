@@ -1,577 +1,229 @@
+
 "use client";
 
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
 
+const socials = [
+  {
+    name: "LinkedIn",
+    icon: "mdi:linkedin",
+    url: "https://www.linkedin.com/in/kevinsimorangkir/",
+  },
+  {
+    name: "GitHub",
+    icon: "mdi:github",
+    url: "https://github.com/kevinsimorangkir21/",
+  },
+  {
+    name: "Instagram",
+    icon: "mdi:instagram",
+    url: "https://www.instagram.com/kvinsimorangkir/",
+  },
+];
+
+const footerLinks = [
+  {
+    title: "Navigation",
+    links: [
+      { label: "Home", href: "/" },
+      { label: "Projects", href: "/projects" },
+      { label: "About", href: "/about" },
+      { label: "Articles", href: "/article" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+  {
+    title: "Updates",
+    links: [
+      {
+        label: "Developer Message",
+        href: "/developer-message",
+      },
+      { label: "Changelog", href: "/changelog" },
+      { label: "Roadmap", href: "/roadmap" },
+      { label: "System Status", href: "/status" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms of Use", href: "/terms" },
+    ],
+  },
+];
+
 export default function Footer() {
-
-
-  const socials = [
-
-    {
-      icon: "mdi:linkedin",
-      url: "https://www.linkedin.com/in/kevinsimorangkir/",
-    },
-
-
-    {
-      icon: "mdi:github",
-      url: "https://github.com/kevinsimorangkir21/",
-    },
-
-
-    {
-      icon: "mdi:instagram",
-      url: "https://www.instagram.com/kvinsimorangkir/",
-    },
-
-  ];
-
-
-
-
-
-
   return (
-
     <footer
       className="
-      mt-16
-
-      border-t
-      border-neutral-200
-
-      bg-white
+        w-full
+        border-t border-[var(--color-border)]
+        bg-white
+        text-[var(--color-foreground)]
+        font-sans
       "
     >
-
-
-      <div
-        className="
-        mx-auto
-
-        max-w-7xl
-
-        px-6
-        py-14
-
-        lg:px-8
-        "
-      >
-
-
-
-
-
-
-        {/* ================= TOP ================= */}
-
-
+      <div className="container-main pt-14 lg:pt-20">
         <div
           className="
-          grid
-
-          gap-12
-
-          sm:grid-cols-2
-          lg:grid-cols-4
+            grid gap-x-10 gap-y-12
+            sm:grid-cols-2
+            lg:grid-cols-[1.6fr_1fr_1fr_1fr]
+            lg:gap-12
           "
         >
-
-
-
-
-
-
-          {/* BRAND */}
-
-
-          <div>
-
-
-            <Link href="/">
-
-
+          <div className="min-w-0">
+            <Link
+              href="/"
+              aria-label="AUREN Home"
+              className="inline-block"
+            >
               <Image
-
-                src="/Logos/VINS Gold.svg"
-
-                alt="VDE 2K26 Logo"
-
-                width={140}
-
-                height={45}
-
+                src="/Logos/AUREN.svg"
+                alt="AUREN"
+                width={160}
+                height={40}
                 className="
-                h-9
-                w-auto
+                  h-auto w-32
+                  object-contain
+                  lg:w-36
                 "
-
               />
-
-
             </Link>
-
-
-
-
-
 
             <p
               className="
-              mt-6
-
-              max-w-sm
-
-              text-sm
-              leading-7
-
-              text-neutral-500
+                mt-6 max-w-[320px]
+                text-sm leading-7
+                text-muted
               "
             >
-
-
-              Building meaningful digital experiences through
-              design, technology, and creative solutions.
-
-
+              Building meaningful digital experiences
+              through design, technology, and data.
             </p>
 
-
-
-
-
-
-
-            {/* SOCIAL */}
-
-
-            <div
-              className="
-              mt-6
-
-              flex
-
-              gap-3
-              "
-            >
-
-
-              {socials.map((item)=>(
-
-
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              {socials.map((social) => (
                 <a
-
-                  key={item.url}
-
-                  href={item.url}
-
+                  key={social.name}
+                  href={social.url}
                   target="_blank"
-
                   rel="noopener noreferrer"
-
-
+                  aria-label={social.name}
                   className="
-                  flex
-
-                  h-10
-                  w-10
-
-                  items-center
-                  justify-center
-
-                  rounded-full
-
-
-                  border
-                  border-neutral-200
-
-
-                  text-neutral-500
-
-
-                  transition
-
-
-                  hover:border-black
-                  hover:text-black
+                    grid size-10 shrink-0
+                    place-items-center
+                    rounded-[var(--radius-sm)]
+                    border border-[var(--color-border)]
+                    text-[var(--color-muted)]
+                    transition-colors
+                    hover:border-[var(--color-brand)]
+                    hover:bg-[var(--color-brand-soft)]
+                    hover:text-[var(--color-brand-ink)]
                   "
                 >
-
-
                   <Icon
-
-                    icon={item.icon}
-
-                    width="18"
-
-                    height="18"
-
+                    icon={social.icon}
+                    width={19}
+                    height={19}
+                    aria-hidden="true"
                   />
-
-
                 </a>
-
-
               ))}
-
-
-
             </div>
-
-
-
-
           </div>
 
-
-
-
-
-
-
-
-
-
-          {/* NAVIGATION */}
-
-
-          <FooterColumn
-
-            title="Navigation"
-
-            links={[
-
-              [
-                "Home",
-                "/",
-              ],
-
-
-              [
-                "Projects",
-                "/projects",
-              ],
-
-
-              [
-                "About",
-                "/about",
-              ],
-
-
-
-              [
-                "Articles",
-                "/article",
-              ],
-
-
-
-              [
-                "Contact",
-                "/contact",
-              ],
-
-
-            ]}
-
-
-          />
-
-
-
-
-
-
-
-
-
-
-
-
-          {/* UPDATE */}
-
-
-
-          <FooterColumn
-
-
-            title="Updates"
-
-
-            links={[
-
-
-              [
-                "Developer Message",
-                "/developer-message",
-              ],
-
-
-
-              [
-                "Changelog",
-                "/changelog",
-              ],
-
-
-
-              [
-                "Roadmap",
-                "/roadmap",
-              ],
-
-
-
-              [
-                "System Status",
-                "/status",
-              ],
-
-
-
-            ]}
-
-
-          />
-
-
-
-
-
-
-
-
-
-
-
-
-          {/* LEGAL */}
-
-
-          <FooterColumn
-
-
-            title="Legal"
-
-
-            links={[
-
-
-              [
-                "Privacy Policy",
-                "/privacy",
-              ],
-
-
-
-              [
-                "Terms of Use",
-                "/terms",
-              ],
-
-
-
-            ]}
-
-
-          />
-
-
-
-
-
+          {footerLinks.map((column) => (
+            <FooterColumn
+              key={column.title}
+              title={column.title}
+              links={column.links}
+            />
+          ))}
         </div>
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* ================= BOTTOM ================= */}
-
 
         <div
           className="
-          mt-14
-
-          flex
-
-          flex-col
-          gap-4
-
-
-          border-t
-          border-neutral-200
-
-
-          pt-6
-
-
-          text-xs
-
-          text-neutral-400
-
-
-
-          md:flex-row
-          md:items-center
-          md:justify-between
+            mt-12
+            flex flex-col gap-4
+            border-t border-[var(--color-border)]
+            py-6
+            text-xs
+            text-muted
+            md:flex-row
+            md:items-center
+            md:justify-between
+            lg:mt-16
           "
         >
-
-
-
-          <span>
-
+          <p>
             © {new Date().getFullYear()} Kevin Simorangkir.
             All rights reserved.
+          </p>
 
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className="
+                font-semibold
+                tracking-[0.12em]
+                text-[var(--color-brand-ink)]
+              "
+            >
+              AUREN.
+            </span>
 
-          </span>
+            <span
+              aria-hidden="true"
+              className="
+                h-3 w-px
+                bg-[var(--color-border)]
+              "
+            />
 
-
-
-
-
-
-
-          <span>
-
-            VINS Digital Experience · v5.0.0
-
-
-          </span>
-
-
-
-
+            <span className="tabular-nums">
+              v5.0.0
+            </span>
+          </div>
         </div>
-
-
-
-
-
-
       </div>
-
-
     </footer>
-
-
   );
-
-
 }
 
-
-
-
-
-
-
-
-
 function FooterColumn({ title, links }) {
-
-
   return (
-
-
-    <div>
-
-
-
-      <h4
+    <nav aria-label={`Footer ${title}`}>
+      <h3
         className="
-        mb-5
-
-        text-sm
-
-        font-semibold
-
-        text-neutral-950
+          mb-5
+          text-sm font-semibold
+          text-[var(--color-foreground)]
         "
       >
-
         {title}
+      </h3>
 
-
-      </h4>
-
-
-
-
-
-
-      <div
-        className="
-        flex
-
-        flex-col
-
-        gap-3
-
-
-        text-sm
-
-        text-neutral-500
-        "
-      >
-
-
-
-        {links.map(([label,href])=>(
-
-
-
-          <Link
-
-
-            key={label}
-
-
-            href={href}
-
-
-
-            className="
-            transition
-
-
-            hover:text-[#C9A646]
-            "
-          >
-
-
-            {label}
-
-
-
-          </Link>
-
-
-
+      <ul className="flex flex-col gap-3">
+        {links.map(({ label, href }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="
+                inline-block
+                text-sm
+                text-[var(--color-muted)]
+                transition-colors
+                hover:text-[var(--color-brand-ink)]
+              "
+            >
+              {label}
+            </Link>
+          </li>
         ))}
-
-
-
-      </div>
-
-
-
-    </div>
-
-
+      </ul>
+    </nav>
   );
-
-
 }

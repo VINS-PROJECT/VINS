@@ -1,601 +1,363 @@
+
 "use client";
 
-import { motion } from "framer-motion";
-
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
-  Palette,
-  Code2,
-  Lightbulb,
-  Layers,
-  ArrowUpRight,
+  BriefcaseBusiness,
+  ChevronRight,
 } from "lucide-react";
 
-
-
-const capabilities = [
-
+const experiences = [
   {
-    number: "01",
-    title: "Product Design",
-    desc:
-      "Designing intuitive interfaces and meaningful digital experiences focused on usability and impact.",
-    skills: [
-      "UI/UX Design",
-      "Design System",
-      "Prototype",
-    ],
-    icon: Palette,
+    id: 1,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Present",
+    type: "Full-time",
+    logo: null,
+    current: true,
   },
-
-
   {
-    number: "02",
-    title: "Frontend Development",
-    desc:
-      "Building modern, responsive, and scalable web experiences using creative technologies.",
-    skills: [
-      "Next.js",
-      "React",
-      "Tailwind CSS",
-    ],
-    icon: Code2,
+    id: 2,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Month Year",
+    type: "Contract",
+    logo: null,
+    current: false,
   },
-
-
   {
-    number: "03",
-    title: "Digital Strategy",
-    desc:
-      "Bridging creativity, technology, and business goals into effective digital solutions.",
-    skills: [
-      "Product Thinking",
-      "Leadership",
-      "Management",
-    ],
-    icon: Lightbulb,
+    id: 3,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Month Year",
+    type: "Internship",
+    logo: null,
+    current: false,
   },
-
-
   {
-    number: "04",
-    title: "Creative Direction",
-    desc:
-      "Creating visual systems, digital identities, and creative concepts with strong storytelling.",
-    skills: [
-      "Branding",
-      "Content",
-      "Creative",
-    ],
-    icon: Layers,
+    id: 4,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Month Year",
+    type: "Internship",
+    logo: null,
+    current: false,
   },
-
+  {
+    id: 5,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Month Year",
+    type: "Part-time",
+    logo: null,
+    current: false,
+  },
+  {
+    id: 6,
+    position: "Job Position",
+    company: "Company Name",
+    period: "Month Year — Month Year",
+    type: "Freelance",
+    logo: null,
+    current: false,
+  },
 ];
 
+const ITEMS_PER_ROW = 5;
 
+const rows = Array.from(
+  {
+    length: Math.ceil(
+      experiences.length / ITEMS_PER_ROW
+    ),
+  },
+  (_, index) =>
+    experiences.slice(
+      index * ITEMS_PER_ROW,
+      (index + 1) * ITEMS_PER_ROW
+    )
+);
 
-
-
-
-
-export default function Capabilities() {
-
+export default function Experience() {
+  const reduceMotion = useReducedMotion();
 
   return (
-
     <section
-      className="section-space bg-white"
+      id="experience"
+      aria-labelledby="experience-title"
+      className="
+        section-space
+        bg-white font-sans
+        text-[var(--color-foreground)]
+      "
     >
-
-
-      <div
-        className="
-        mx-auto
-
-        max-w-7xl
-
-        px-6
-        lg:px-8
-        "
-      >
-
-
-
-
-
-
-
-        {/* ================= HEADER ================= */}
-
-
-
-        <motion.div
-
-          initial={{
-            opacity:0,
-            y:30,
-          }}
-
-          whileInView={{
-            opacity:1,
-            y:0,
-          }}
-
-          viewport={{
-            once:true,
-          }}
-
-          transition={{
-            duration:.7,
-          }}
-
-
-          className="
-          mb-20
-
-          max-w-3xl
-          "
-        >
-
-
-
-
-          <span
-            className="
-            mb-6
-
-            inline-flex
-
-            rounded-full
-
-            border
-            border-neutral-200
-
-            px-5
-            py-2
-
-            text-xs
-            font-semibold
-
-            tracking-[0.25em]
-
-            text-[#C9A646]
-            "
-          >
-
-            WHAT I DO
-
-          </span>
-
-
-
-
-
-
-
+      <div className="container-main">
+        <div className="mb-14 lg:mb-20">
           <h2
-            className="
-            text-5xl
-            md:text-7xl
-
-            font-semibold
-
-            leading-none
-
-            tracking-[-0.06em]
-
-            text-neutral-950
-            "
+            id="experience-title"
+            className="heading-xl"
           >
-
-            My Digital
-            <br />
-
-
-            <span
-              className="
-              text-[#C9A646]
-              "
-            >
-
-              Capabilities
-
+            Work{" "}
+            <span className="text-[var(--color-brand-ink)]">
+              Experience.
             </span>
-
-
           </h2>
 
-
-
-
-
-
-
-
-          <p
-            className="
-            mt-8
-
-            max-w-xl
-
-            text-lg
-
-            leading-8
-
-            text-neutral-500
-            "
-          >
-
-            Combining design thinking, technology,
-            and creativity to craft digital products
-            with purpose.
-
-
+          <p className="body-large mt-5 max-w-2xl">
+            A journey of professional growth, learning,
+            and meaningful contributions across design,
+            technology, and data.
           </p>
-
-
-
-
-        </motion.div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* ================= GRID ================= */}
-
-
-
-
-        <div
-          className="
-          grid
-
-          gap-6
-
-          md:grid-cols-2
-          "
-        >
-
-
-
-          {capabilities.map((item,index)=>{
-
-
-            const Icon = item.icon;
-
-
-
-            return (
-
-
-              <motion.article
-
-
-                key={item.number}
-
-
-                initial={{
-                  opacity:0,
-                  y:40,
-                }}
-
-
-                whileInView={{
-                  opacity:1,
-                  y:0,
-                }}
-
-
-                viewport={{
-                  once:true,
-                }}
-
-
-                transition={{
-                  delay:index * .08,
-                  duration:.6,
-                }}
-
-
-
-
-                className="
-                group
-
-                rounded-[32px]
-
-                border
-                border-neutral-200
-
-                bg-white
-
-                p-8
-                lg:p-10
-
-
-                transition-all
-                duration-500
-
-
-                hover:-translate-y-1
-
-                hover:shadow-[0_24px_60px_rgba(0,0,0,.06)]
-                "
-              >
-
-
-
-
-
-
-                {/* TOP */}
-
-
-
-                <div
-                  className="
-                  flex
-                  items-center
-                  justify-between
-                  "
-                >
-
-
-
-                  <span
-                    className="
-                    text-sm
-                    text-neutral-400
-                    "
-                  >
-
-                    {item.number}
-
-
-                  </span>
-
-
-
-
-
-                  <div
-                    className="
-                    flex
-
-                    h-12
-                    w-12
-
-                    items-center
-                    justify-center
-
-                    rounded-full
-
-                    bg-neutral-100
-
-                    text-neutral-800
-
-                    transition
-
-
-                    group-hover:bg-[#C9A646]
-                    group-hover:text-white
-                    "
-                  >
-
-
-                    <Icon size={21}/>
-
-
-                  </div>
-
-
-
-                </div>
-
-
-
-
-
-
-
-
-
-                {/* CONTENT */}
-
-
-
-                <div
-                  className="
-                  mt-24
-                  "
-                >
-
-
-
-                  <h3
-                    className="
-                    text-3xl
-
-                    font-semibold
-
-                    tracking-[-0.04em]
-
-                    text-neutral-950
-                    "
-                  >
-
-                    {item.title}
-
-
-                  </h3>
-
-
-
-
-
-
-
-                  <p
-                    className="
-                    mt-5
-
-                    max-w-md
-
-                    leading-8
-
-                    text-neutral-500
-                    "
-                  >
-
-                    {item.desc}
-
-
-                  </p>
-
-
-
-                </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-                {/* SKILLS */}
-
-
-
-                <div
-                  className="
-                  mt-10
-
-                  flex
-                  items-center
-                  justify-between
-
-                  gap-6
-                  "
-                >
-
-
-
-
-                  <div
-                    className="
-                    flex
-                    flex-wrap
-
-                    gap-2
-                    "
-                  >
-
-
-
-                    {item.skills.map((skill)=>(
-
-
-                      <span
-
-                        key={skill}
-
-                        className="
-                        rounded-full
-
-                        bg-neutral-100
-
-                        px-4
-                        py-2
-
-                        text-xs
-                        font-medium
-
-                        text-neutral-600
-                        "
-                      >
-
-                        {skill}
-
-
-                      </span>
-
-
-                    ))}
-
-
-
-
-                  </div>
-
-
-
-
-
-                  <ArrowUpRight
-
-                    size={18}
-
-                    className="
-                    shrink-0
-
-                    text-neutral-300
-
-                    transition-all
-
-                    group-hover:text-[#C9A646]
-                    group-hover:translate-x-1
-                    group-hover:-translate-y-1
-                    "
-
-                  />
-
-
-
-
-                </div>
-
-
-
-
-
-              </motion.article>
-
-
-
-            );
-
-
-
-          })}
-
-
-
-
         </div>
 
+        <div className="w-full">
+          {rows.map((row, rowIndex) => (
+            <div key={rowIndex}>
+              <ol
+                start={rowIndex * ITEMS_PER_ROW + 1}
+                className="
+                  grid gap-x-6 gap-y-12
+                  sm:grid-cols-2
+                  md:grid-cols-3
+                  xl:grid-cols-5
+                  xl:gap-x-0
+                "
+              >
+                {row.map((experience, index) => (
+                  <motion.li
+                    key={experience.id}
+                    initial={
+                      reduceMotion
+                        ? false
+                        : { opacity: 0, y: 12 }
+                    }
+                    whileInView={{
+                      opacity: 1,
+                      y: 0,
+                    }}
+                    viewport={{
+                      once: true,
+                      amount: 0.2,
+                    }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.4,
+                      delay: reduceMotion ? 0 : index * 0.08,
+                      ease: "easeOut",
+                    }}
+                    className="
+                      group relative
+                      flex min-w-0 flex-col
+                      items-center
+                      px-4 text-center
+                    "
+                  >
+                    <div
+                      className="
+                        relative
+                        grid size-20
+                        shrink-0
+                        place-items-center
 
+                        rounded-[var(--radius-lg)]
+                        border
+                        border-[var(--color-brand)]
 
+                        bg-[var(--color-surface-alt)]
 
+                        transition-colors
+                        duration-300
+
+                        group-hover:bg-[var(--color-brand-soft)]
+                      "
+                    >
+                      {experience.logo ? (
+                        <Image
+                          src={experience.logo}
+                          alt={`${experience.company} logo`}
+                          width={52}
+                          height={52}
+                          className="
+                            size-12
+                            object-contain
+                          "
+                        />
+                      ) : (
+                        <BriefcaseBusiness
+                          size={30}
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                          className="
+                            text-[var(--color-brand-ink)]
+                          "
+                        />
+                      )}
+
+                      <span
+                        aria-hidden="true"
+                        className={`
+                          absolute -right-2 -top-2
+                          grid size-6
+                          place-items-center
+                          rounded-full
+                          border-2 border-white
+                          text-[10px] font-semibold
+
+                          ${
+                            experience.current
+                              ? `
+                                bg-[var(--color-brand)]
+                                text-[var(--color-on-brand)]
+                              `
+                              : `
+                                bg-[var(--color-surface-alt)]
+                                text-[var(--color-muted)]
+                              `
+                          }
+                        `}
+                      >
+                        {String(
+                          rowIndex * ITEMS_PER_ROW +
+                            index +
+                            1
+                        ).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    <h3
+                      className="
+                        mt-5
+                        text-base
+                        font-semibold
+                        leading-snug
+                        tracking-tight
+                        text-[var(--color-foreground)]
+                      "
+                    >
+                      {experience.position}
+                    </h3>
+
+                    <p
+                      className="
+                        mt-2 text-sm
+                        font-medium
+                        text-[var(--color-muted)]
+                      "
+                    >
+                      {experience.company}
+                    </p>
+
+                    <p
+                      className="
+                        mt-2 text-xs
+                        font-medium
+                        leading-relaxed
+                        text-[var(--color-brand-ink)]
+                      "
+                    >
+                      {experience.period}
+                    </p>
+
+                    <span
+                      className="
+                        mt-3
+                        inline-flex
+                        rounded-[var(--radius-sm)]
+                        bg-[var(--color-surface-alt)]
+                        px-3 py-1
+                        text-[11px]
+                        font-medium
+                        text-[var(--color-muted)]
+                      "
+                    >
+                      {experience.type}
+                    </span>
+
+                    {index < row.length - 1 && (
+                      <ChevronRight
+                        size={22}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className="
+                          absolute
+                          -right-[11px]
+                          top-[29px]
+                          hidden
+                          text-[var(--color-brand)]
+                          xl:block
+                        "
+                      />
+                    )}
+                  </motion.li>
+                ))}
+              </ol>
+
+              {rowIndex < rows.length - 1 && (
+                <div
+                  aria-hidden="true"
+                  className="
+                    relative
+                    my-8
+                    h-px
+                    bg-[var(--color-border)]
+                    xl:mx-[10%]
+                    xl:my-8
+                    xl:h-16
+                    xl:bg-transparent
+                  "
+                >
+                  <svg
+                    viewBox="0 0 1000 64"
+                    preserveAspectRatio="none"
+                    className="
+                      hidden h-full w-full
+                      overflow-visible
+                      xl:block
+                    "
+                    fill="none"
+                  >
+                    <path
+                      d="
+                        M 1000 0
+                        V 12
+                        Q 1000 32 980 32
+                        H 20
+                        Q 0 32 0 52
+                        V 64
+                      "
+                      stroke="var(--color-brand)"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  </svg>
+
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    className="
+                      absolute
+                      -bottom-1
+                      -left-2
+                      hidden size-4
+                      xl:block
+                    "
+                  >
+                    <path
+                      d="M 3 6 L 8 11 L 13 6"
+                      stroke="var(--color-brand)"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
-
-
     </section>
-
   );
-
 }
