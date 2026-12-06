@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   UserRound,
@@ -10,21 +10,36 @@ import {
   ArrowUpRight,
   Check,
   Info,
+  Send,
+  LoaderCircle,
+  CheckCircle2,
+  CircleAlert,
+  ChevronDown,
+  LockKeyhole,
+  Users,
 } from "lucide-react";
 
 
 /* ========================================
+   VINS PORTFOLIO 2027
    CONTACT CONFIGURATION
 ======================================== */
 
 const CONTACT_EMAIL =
   process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 
+const CC_EMAIL =
+  process.env.NEXT_PUBLIC_CONTACT_CC_EMAIL || "";
+
+const FORM_ENDPOINT =
+  process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || "";
+
 const MAX_MESSAGE_LENGTH = 3000;
 
 const initialForm = {
   name: "",
   email: "",
+  cc: "",
   subject: "",
   message: "",
 };
@@ -44,7 +59,7 @@ const inquiries = [
 const inputClass = `
   contact-input
 
-  min-h-[48px]
+  min-h-12
   w-full min-w-0
 
   rounded-md
@@ -65,6 +80,18 @@ const inputClass = `
   motion-safe:duration-200
 
   focus:border-foreground
+
+  disabled:cursor-not-allowed
+  disabled:opacity-60
+`;
+
+const labelClass = `
+  mb-2 block
+
+  text-sm
+  font-medium
+  leading-relaxed
+  text-foreground
 `;
 
 
@@ -75,7 +102,6 @@ const inputClass = `
 function ContactHeader() {
   return (
     <header className="mb-8 md:mb-10">
-
       <h1
         id="contact-title"
         className="display text-foreground"
@@ -95,7 +121,6 @@ function ContactHeader() {
         Get in touch for professional inquiries,
         collaborations, and feedback.
       </p>
-
     </header>
   );
 }
@@ -114,24 +139,21 @@ function ContactInfoItem({
   return (
     <a
       href={href}
+
       className="
         group flex min-w-0
         items-center gap-4
 
-        rounded-lg
-        py-2
+        rounded-lg py-2
 
         focus-visible:outline-2
         focus-visible:outline-offset-4
         focus-visible:outline-foreground
       "
     >
-
-      {/* Contact icon */}
-
       <div
         className="
-          grid size-[48px]
+          grid size-12
           shrink-0 place-items-center
 
           rounded-md
@@ -152,30 +174,18 @@ function ContactInfoItem({
         />
       </div>
 
-
-      {/* Contact information */}
-
       <div className="min-w-0 flex-1">
-
-        <p
-          className="
-            text-xs
-            leading-relaxed
-            text-muted
-          "
-        >
+        <p className="text-xs text-muted">
           {label}
         </p>
 
         <p
           className="
-            mt-1
-            wrap-anywhere
+            mt-1 wrap-anywhere
 
             text-sm
             font-medium
             leading-relaxed
-
             text-foreground
 
             underline-offset-4
@@ -186,17 +196,14 @@ function ContactInfoItem({
         >
           {value}
         </p>
-
       </div>
-
 
       <ArrowUpRight
         size={18}
         strokeWidth={1.75}
         aria-hidden="true"
-        className="shrink-0 text-foreground"
+        className="shrink-0"
       />
-
     </a>
   );
 }
@@ -212,7 +219,6 @@ function ContactInformation() {
       aria-labelledby="contact-information-title"
       className="min-w-0"
     >
-
       <h2
         id="contact-information-title"
         className="heading-lg"
@@ -222,8 +228,7 @@ function ContactInformation() {
 
       <p
         className="
-          mt-3
-          max-w-[50ch]
+          mt-3 max-w-[50ch]
 
           text-base
           leading-[1.8]
@@ -236,10 +241,9 @@ function ContactInformation() {
       </p>
 
 
-      {/* Email information */}
+      {/* Contact email */}
 
       <div className="mt-5 flex flex-col gap-3">
-
         {CONTACT_EMAIL ? (
           <ContactInfoItem
             icon={Mail}
@@ -252,14 +256,12 @@ function ContactInformation() {
             Contact email is currently unavailable.
           </p>
         )}
-
       </div>
 
 
       {/* Inquiry types */}
 
       <div className="mt-8 md:mt-10">
-
         <h3
           className="
             text-base
@@ -271,31 +273,28 @@ function ContactInformation() {
         </h3>
 
         <ul className="mt-4 space-y-3">
-
           {inquiries.map((item) => (
             <li
               key={item}
+
               className="
                 flex min-w-0
                 items-start gap-3
               "
             >
-
               <Check
                 size={17}
                 strokeWidth={1.75}
                 aria-hidden="true"
                 className="
-                  mt-0.5
-                  shrink-0
+                  mt-0.5 shrink-0
                   text-foreground
                 "
               />
 
               <span
                 className="
-                  min-w-0
-                  wrap-anywhere
+                  min-w-0 wrap-anywhere
 
                   text-sm
                   leading-relaxed
@@ -304,12 +303,9 @@ function ContactInformation() {
               >
                 {item}
               </span>
-
             </li>
           ))}
-
         </ul>
-
       </div>
 
     </section>
@@ -325,33 +321,26 @@ function FormInput({
   icon: Icon,
   label,
   name,
+  required = true,
   ...props
 }) {
   const id = `contact-${name}`;
 
   return (
     <div className="min-w-0">
-
       <label
         htmlFor={id}
-        className="
-          mb-2 block
-
-          text-sm
-          font-medium
-          leading-relaxed
-          text-foreground
-        "
+        className={labelClass}
       >
         {label}
       </label>
 
       <div className="relative">
-
         <Icon
           size={18}
           strokeWidth={1.7}
           aria-hidden="true"
+
           className="
             pointer-events-none
 
@@ -365,12 +354,196 @@ function FormInput({
         <input
           id={id}
           name={name}
-          required
+          required={required}
           {...props}
           className={inputClass}
         />
+      </div>
+    </div>
+  );
+}
+
+
+/* ========================================
+   PRIMARY EMAIL RECIPIENT
+======================================== */
+
+function RecipientInput() {
+  return (
+    <div className="min-w-0">
+
+      <label
+        htmlFor="contact-recipient"
+        className={labelClass}
+      >
+        To
+      </label>
+
+      <div className="relative">
+        <Mail
+          size={18}
+          strokeWidth={1.7}
+          aria-hidden="true"
+
+          className="
+            pointer-events-none
+
+            absolute left-4 top-1/2
+            -translate-y-1/2
+
+            text-muted
+          "
+        />
+
+        <input
+          id="contact-recipient"
+          type="text"
+
+          value={
+            CONTACT_EMAIL ||
+            "Contact administrator"
+          }
+
+          readOnly
+
+          className={`
+            ${inputClass}
+
+            pr-11
+            bg-surface-alt
+            cursor-default
+          `}
+        />
+
+        <LockKeyhole
+          size={16}
+          strokeWidth={1.75}
+          aria-hidden="true"
+
+          className="
+            pointer-events-none
+
+            absolute right-4 top-1/2
+            -translate-y-1/2
+
+            text-muted
+          "
+        />
+      </div>
+
+      <p
+        className="
+          mt-2
+
+          text-xs
+          leading-relaxed
+          text-muted
+        "
+      >
+        Your message will be sent to the primary
+        contact recipient.
+      </p>
+
+    </div>
+  );
+}
+
+
+/* ========================================
+   CC RECIPIENT
+======================================== */
+
+function CCInput({ value, onChange }) {
+  return (
+    <div className="min-w-0">
+
+      <label
+        htmlFor="contact-cc"
+        className={labelClass}
+      >
+        CC{" "}
+        <span className="font-normal text-muted">
+          (optional)
+        </span>
+      </label>
+
+      <div className="relative">
+
+        <Users
+          size={18}
+          strokeWidth={1.7}
+          aria-hidden="true"
+
+          className="
+            pointer-events-none
+
+            absolute left-4 top-1/2
+            -translate-y-1/2
+
+            text-muted
+          "
+        />
+
+        <select
+          id="contact-cc"
+          name="cc"
+
+          value={value}
+          onChange={onChange}
+
+          disabled={!CC_EMAIL}
+          aria-describedby="contact-cc-note"
+
+          className={`
+            ${inputClass}
+
+            appearance-none
+            pr-11
+          `}
+        >
+          <option value="">
+            No CC
+          </option>
+
+          {CC_EMAIL && (
+            <option value="additional">
+              {CC_EMAIL}
+            </option>
+          )}
+        </select>
+
+        <ChevronDown
+          size={17}
+          strokeWidth={1.75}
+          aria-hidden="true"
+
+          className="
+            pointer-events-none
+
+            absolute right-4 top-1/2
+            -translate-y-1/2
+
+            text-muted
+          "
+        />
 
       </div>
+
+      <p
+        id="contact-cc-note"
+
+        className="
+          mt-2
+
+          text-xs
+          leading-relaxed
+          text-muted
+        "
+      >
+        {CC_EMAIL
+          ? "Select an additional recipient to receive a copy of your message."
+          : "No additional recipient is currently available."}
+      </p>
 
     </div>
   );
@@ -390,18 +563,10 @@ function MessageInput({
 
       <label
         htmlFor="contact-message"
-        className="
-          mb-2 block
-
-          text-sm
-          font-medium
-          leading-relaxed
-          text-foreground
-        "
+        className={labelClass}
       >
         Message
       </label>
-
 
       <div className="relative">
 
@@ -409,6 +574,7 @@ function MessageInput({
           size={18}
           strokeWidth={1.7}
           aria-hidden="true"
+
           className="
             pointer-events-none
 
@@ -443,11 +609,9 @@ function MessageInput({
 
       </div>
 
-
-      {/* Character counter */}
-
       <p
         id="message-counter"
+
         className="
           mt-2
 
@@ -467,10 +631,17 @@ function MessageInput({
 
 
 /* ========================================
-   FORM NOTICE
+   FORM NOTIFICATION
 ======================================== */
 
 function FormNotice({ notice }) {
+  const NoticeIcon =
+    notice?.type === "success"
+      ? CheckCircle2
+      : notice?.type === "error"
+        ? CircleAlert
+        : Info;
+
   return (
     <div
       role="status"
@@ -486,34 +657,50 @@ function FormNotice({ notice }) {
 
             rounded-md
             bg-surface-alt
-
             p-4
           "
         >
-
-          <Info
-            size={18}
+          <NoticeIcon
+            size={20}
             strokeWidth={1.75}
             aria-hidden="true"
-            className="
-              mt-0.5
-              shrink-0
-              text-foreground
-            "
+
+            className={`
+              mt-0.5 shrink-0
+
+              ${
+                notice.type === "success"
+                  ? "text-success"
+                  : notice.type === "error"
+                    ? "text-error"
+                    : "text-foreground"
+              }
+            `}
           />
 
-          <p
-            className="
-              min-w-0
-              wrap-anywhere
+          <div className="min-w-0 flex-1">
+            <p
+              className="
+                text-sm
+                font-semibold
+                text-foreground
+              "
+            >
+              {notice.title}
+            </p>
 
-              text-sm
-              leading-relaxed
-              text-muted
-            "
-          >
-            {notice}
-          </p>
+            <p
+              className="
+                mt-1 wrap-anywhere
+
+                text-sm
+                leading-relaxed
+                text-muted
+              "
+            >
+              {notice.message}
+            </p>
+          </div>
 
         </div>
       )}
@@ -527,54 +714,68 @@ function FormNotice({ notice }) {
 ======================================== */
 
 function ContactForm() {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] =
+    useState(initialForm);
 
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] =
+    useState(null);
+
+  const [sending, setSending] =
+    useState(false);
+
+  const sendingRef = useRef(false);
 
 
-  /* Handle field changes */
+  /* ========================================
+     HANDLE FIELD CHANGES
+  ======================================== */
 
   function handleChange(event) {
     const { name, value } = event.target;
 
-    event.target.setCustomValidity("");
+    event.target.setCustomValidity?.("");
 
     setForm((previous) => ({
       ...previous,
       [name]: value,
     }));
 
-    setNotice("");
+    setNotice(null);
   }
 
 
-  /* Open email application */
+  /* ========================================
+     SUBMIT CONTACT FORM
+  ======================================== */
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    if (!CONTACT_EMAIL) {
-      setNotice(
-        "The contact email is currently unavailable."
-      );
+    if (sendingRef.current) return;
+
+    if (!FORM_ENDPOINT) {
+      setNotice({
+        type: "error",
+        title: "Service unavailable",
+        message:
+          "The contact form has not been configured.",
+      });
 
       return;
     }
 
-    const name = form.name.trim();
-    const email = form.email.trim();
-    const subject = form.subject.trim();
-    const message = form.message.trim();
+
+    /* Normalize input values */
 
     const fields = {
-      name,
-      email,
-      subject,
-      message,
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim(),
+      message: form.message.trim(),
     };
 
 
-    /* Prevent whitespace-only submissions */
+    /* Validate required fields */
 
     for (const [field, value] of Object.entries(fields)) {
       if (!value) {
@@ -592,44 +793,121 @@ function ContactForm() {
     }
 
 
-    /* Construct email content */
+    /* Validate CC selection */
 
-    const emailSubject = encodeURIComponent(
-      `[VINS Portfolio] ${subject}`
-    );
+    if (
+      form.cc &&
+      (form.cc !== "additional" || !CC_EMAIL)
+    ) {
+      setNotice({
+        type: "error",
+        title: "Invalid recipient",
+        message:
+          "Please select an available CC recipient.",
+      });
 
-    const emailBody = encodeURIComponent(
-      [
-        `Name: ${name}`,
-        `Email: ${email}`,
-        "",
-        "Message:",
-        message,
-      ].join("\r\n")
-    );
-
-    const mailtoUrl =
-      `mailto:${CONTACT_EMAIL}` +
-      `?subject=${emailSubject}` +
-      `&body=${emailBody}`;
+      return;
+    }
 
 
-    /* Inform the user without claiming delivery */
+    /* Prepare submission */
 
-    setNotice(
-      "Complete and send your message in your email application. If it did not open, use the direct email address."
-    );
+    sendingRef.current = true;
 
-    window.location.href = mailtoUrl;
+    setSending(true);
+    setNotice(null);
+
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+
+        body: JSON.stringify({
+          name: fields.name,
+
+          email: fields.email,
+
+          subject:
+            `[VINS Portfolio] ${fields.subject}`,
+
+          message: fields.message,
+
+          cc:
+            form.cc === "additional"
+              ? "additional"
+              : "none",
+
+          cc_recipient:
+            form.cc === "additional"
+              ? CC_EMAIL
+              : "None",
+
+          source: "VINS Portfolio 2027",
+        }),
+      });
+
+
+      /* Handle rate limiting */
+
+      if (response.status === 429) {
+        setNotice({
+          type: "error",
+          title: "Too many requests",
+          message:
+            "Please try again in a few moments.",
+        });
+
+        return;
+      }
+
+
+      /* Handle submission errors */
+
+      if (!response.ok) {
+        throw new Error("Submission failed");
+      }
+
+
+      /* Submission accepted */
+
+      setForm({ ...initialForm });
+
+      setNotice({
+        type: "success",
+        title: "Message submitted",
+        message:
+          "Thank you for reaching out. Your message has been submitted successfully.",
+      });
+
+    } catch {
+      setNotice({
+        type: "error",
+        title: "Unable to send message",
+        message:
+          "Please check your connection and try again. You can also contact us directly by email.",
+      });
+
+    } finally {
+      sendingRef.current = false;
+
+      setSending(false);
+    }
   }
 
+
+  /* ========================================
+     CONTACT FORM LAYOUT
+  ======================================== */
 
   return (
     <section
       aria-labelledby="contact-form-title"
       className="min-w-0"
     >
-
       <h2
         id="contact-form-title"
         className="heading-lg"
@@ -646,22 +924,34 @@ function ContactForm() {
           text-muted
         "
       >
-        All fields are required.
+        All fields are required unless marked optional.
       </p>
 
 
       <form
         onSubmit={handleSubmit}
+        aria-busy={sending}
         className="mt-6 md:mt-7"
       >
 
-        <div className="space-y-5">
+        <fieldset
+          disabled={sending}
 
-          {/* Name */}
+          className="
+            min-w-0
+            space-y-5
+          "
+        >
+
+          {/* Primary recipient */}
+
+          <RecipientInput />
+
+
+          {/* Sender name */}
 
           <FormInput
             icon={UserRound}
-
             label="Your name"
             name="name"
             type="text"
@@ -676,11 +966,10 @@ function ContactForm() {
           />
 
 
-          {/* Email */}
+          {/* Sender email */}
 
           <FormInput
             icon={Mail}
-
             label="Your email"
             name="email"
             type="email"
@@ -695,11 +984,18 @@ function ContactForm() {
           />
 
 
+          {/* Additional recipient */}
+
+          <CCInput
+            value={form.cc}
+            onChange={handleChange}
+          />
+
+
           {/* Subject */}
 
           <FormInput
             icon={FileText}
-
             label="Subject"
             name="subject"
             type="text"
@@ -720,15 +1016,19 @@ function ContactForm() {
             onChange={handleChange}
           />
 
-        </div>
+        </fieldset>
 
 
-        {/* Submit button */}
+        {/* ========================================
+            SUBMIT BUTTON
+        ======================================== */}
 
         <button
           type="submit"
 
-          disabled={!CONTACT_EMAIL}
+          disabled={
+            sending || !FORM_ENDPOINT
+          }
 
           aria-describedby="contact-form-note"
 
@@ -736,22 +1036,39 @@ function ContactForm() {
             btn btn-primary
 
             mt-5 w-full
-            gap-2
+            justify-center gap-2
 
             disabled:cursor-not-allowed
             disabled:opacity-50
           "
         >
+          {sending ? (
+            <>
+              <LoaderCircle
+                size={18}
+                strokeWidth={1.75}
+                aria-hidden="true"
 
-          Open email draft
+                className="
+                  shrink-0
+                  motion-safe:animate-spin
+                "
+              />
 
-          <ArrowUpRight
-            size={17}
-            strokeWidth={1.75}
-            aria-hidden="true"
-            className="shrink-0"
-          />
+              Sending Message...
+            </>
+          ) : (
+            <>
+              Send Message
 
+              <Send
+                size={17}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="shrink-0"
+              />
+            </>
+          )}
         </button>
 
 
@@ -759,6 +1076,7 @@ function ContactForm() {
 
         <p
           id="contact-form-note"
+
           className="
             mt-3
 
@@ -767,11 +1085,30 @@ function ContactForm() {
             text-muted
           "
         >
-          Your email application will open to complete
-          and send the message. This form does not send
-          emails automatically.
+          Your message is processed through Formspree
+          and forwarded to the configured email
+          recipients. No email application is required.
         </p>
 
+
+        {/* Service configuration status */}
+
+        {!FORM_ENDPOINT && (
+          <p
+            className="
+              mt-2
+
+              text-xs
+              leading-relaxed
+              text-error
+            "
+          >
+            The contact service is currently unavailable.
+          </p>
+        )}
+
+
+        {/* Notification */}
 
         <FormNotice notice={notice} />
 
@@ -790,11 +1127,11 @@ export default function ContactPage() {
   return (
     <section
       aria-labelledby="contact-title"
+
       className="
         contact-page
 
         w-full
-
         bg-background
         font-sans
         text-foreground
@@ -805,7 +1142,6 @@ export default function ContactPage() {
         lg:pt-14 lg:pb-16
       "
     >
-
       <div className="container-main">
 
         {/* Page header */}
@@ -839,7 +1175,6 @@ export default function ContactPage() {
         </div>
 
       </div>
-
     </section>
   );
 }
