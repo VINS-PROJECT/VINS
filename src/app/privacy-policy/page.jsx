@@ -16,7 +16,7 @@ import {
 
 const SITE_NAME = "VINS Portfolio 2027";
 
-const LAST_UPDATED = null;
+const LAST_UPDATED = "2026-12-06";
 
 
 /* ========================================
@@ -34,7 +34,7 @@ const sections = [
 
       "This Privacy Policy explains how information may be collected, processed, and handled when you visit the website or communicate with its owner.",
 
-      "This policy applies to this website and does not extend to external platforms or services operated by third parties.",
+      "This policy covers information handled through this website, including its contact form. Third-party providers also maintain their own privacy policies.",
     ],
   },
 
@@ -52,13 +52,14 @@ const sections = [
         title: "Information you provide",
 
         description:
-          "When preparing an inquiry through the contact page, you may provide:",
+          "When submitting an inquiry through the contact page, the following information may be processed:",
 
         items: [
           "Your name.",
           "Your email address.",
           "The subject of your inquiry.",
           "The contents of your message.",
+          "Your optional CC recipient selection, when available.",
           "Other information you voluntarily include.",
         ],
       },
@@ -67,7 +68,7 @@ const sections = [
         title: "Technical information",
 
         description:
-          "Hosting and infrastructure providers may process technical information, including:",
+          "Hosting, infrastructure, and contact form providers may process technical information, including:",
 
         items: [
           "Internet Protocol (IP) addresses.",
@@ -105,11 +106,12 @@ const sections = [
     ],
 
     items: [
+      "Delivering contact form submissions to the configured recipients.",
       "Responding to messages and inquiries.",
       "Discussing professional opportunities and collaborations.",
       "Maintaining website functionality and reliability.",
       "Remembering accessibility preferences locally.",
-      "Identifying technical issues and security incidents.",
+      "Identifying technical issues, spam, abusive submissions, and security incidents.",
       "Improving the overall browsing experience.",
       "Meeting applicable legal obligations.",
     ],
@@ -129,6 +131,8 @@ const sections = [
 
       "You can reset your accessibility preferences through the Accessibility Menu or remove locally stored information through your browser settings.",
 
+      "When a maintenance notice is enabled, browser session storage may remember that you have dismissed it during the current session.",
+
       "If additional analytics, tracking, or advertising services are introduced, this policy should be updated to describe their purposes and information handling practices.",
     ],
   },
@@ -139,14 +143,16 @@ const sections = [
     title: "Information Sharing",
 
     paragraphs: [
-      "Information may be processed by third-party service providers when necessary to support website hosting, infrastructure, document access, or email communication.",
+      "Information may be processed by third-party service providers to support website hosting, infrastructure, document access, contact form processing, or email communication.",
 
       "Information may also be disclosed when required by applicable law or when necessary to address legitimate security concerns.",
     ],
 
     items: [
       "Website hosting and infrastructure providers.",
+      "Formspree, the contact form processing service.",
       "Email and communication service providers.",
+      "The primary contact recipient and, when selected and configured, an authorized additional recipient.",
       "External document and media hosting services.",
       "Relevant authorities when disclosure is legally required.",
     ],
@@ -172,9 +178,11 @@ const sections = [
     title: "Data Retention",
 
     paragraphs: [
-      "Information received through email communication may be retained for as long as necessary to respond to inquiries, maintain relevant correspondence, or meet applicable obligations.",
+      "Contact form submissions and email correspondence may be retained as needed to respond to inquiries, maintain relevant correspondence, or meet applicable obligations.",
 
       "Accessibility preferences may remain stored in your browser until you reset them, clear your browser storage, or remove the website's stored data.",
+
+      "Formspree may retain submitted messages in its submission history. Copies may also remain in the receiving email accounts. Retention and deletion depend on the applicable provider policies and settings.",
 
       "Technical information processed by third-party service providers may be subject to their respective retention policies.",
 
@@ -211,6 +219,8 @@ const sections = [
 
       "External images and documents may also be delivered by third-party services.",
 
+      "The contact form uses Formspree to process submissions. Information may be processed in the United States or other countries where the service operates.",
+
       "These services operate independently and may process information according to their own privacy policies.",
 
       "Visitors are encouraged to review the privacy practices of external services before providing personal information.",
@@ -223,13 +233,17 @@ const sections = [
     title: "Contact Form and Communication",
 
     paragraphs: [
-      "The current contact form prepares an email draft using the information entered by the visitor and attempts to open the visitor's email application through a mailto link.",
+      "The contact form is designed to submit your inquiry directly to Formspree when you select Send Message, without requiring you to open an email application.",
 
-      "The form does not automatically send email messages or intentionally submit its contents to a dedicated website contact database.",
+      "The submission includes your name, email address, subject, message, and optional CC selection. Formspree processes the submission and routes email notifications to the configured primary recipient and, where enabled and selected, an authorized additional recipient.",
 
-      "Visitors must review and complete the sending process through their email application.",
+      "Selecting an additional recipient means that your contact details and message may also be shared with that recipient. You may leave the CC field unselected.",
 
-      "Once a message is sent, its contents may be processed and retained by the relevant email service providers and the recipient.",
+      "Your email address may be used as the reply-to address so that the recipient can respond to your inquiry.",
+
+      "Formspree and the receiving email services may store copies of the submission. A successful form submission does not guarantee immediate delivery to an email inbox.",
+
+      "Please avoid including confidential or sensitive personal information in your message. You may use the direct contact email instead if you prefer not to submit information through Formspree.",
     ],
   },
 
@@ -253,7 +267,7 @@ const sections = [
     title: "Contact",
 
     paragraphs: [
-      "If you have questions about this Privacy Policy or would like to make a request concerning your personal information, please use the contact page.",
+      "If you have questions about this Privacy Policy or would like to request access, correction, or deletion of your personal information, please use the contact page or its listed direct email address.",
     ],
   },
 ];
@@ -384,7 +398,7 @@ function LegalNavigation() {
   const links = [
     {
       label: "Privacy Policy",
-      href: "/privacy",
+      href: "/privacy-policy",
       active: true,
     },
     {
@@ -819,6 +833,22 @@ function PolicySection({
           )
         )}
 
+
+        {section.id === "third-party-links" && (
+          <p className="wrap-anywhere">
+            For details about contact form processing, see the{" "}
+            <a
+              href="https://formspree.io/legal/privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-foreground underline underline-offset-4"
+            >
+              Formspree Privacy Policy
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+            .
+          </p>
+        )}
 
         {/* Main list */}
 
