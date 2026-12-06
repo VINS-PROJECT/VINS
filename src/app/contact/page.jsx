@@ -751,6 +751,10 @@ function ContactForm() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    const honeypot =
+      event.currentTarget.elements
+        .namedItem("_gotcha")?.value || "";
+
     if (sendingRef.current) return;
 
     if (!FORM_ENDPOINT) {
@@ -847,6 +851,8 @@ function ContactForm() {
               : "None",
 
           source: "VINS Portfolio 2027",
+
+          _gotcha: honeypot,
         }),
       });
 
@@ -933,6 +939,17 @@ function ContactForm() {
         aria-busy={sending}
         className="mt-6 md:mt-7"
       >
+
+        {/* Honeypot spam protection */}
+
+        <div hidden aria-hidden="true">
+          <input
+            type="text"
+            name="_gotcha"
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
 
         <fieldset
           disabled={sending}
