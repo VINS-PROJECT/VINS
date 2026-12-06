@@ -1,16 +1,17 @@
-
 import Hero from "@/components/Hero";
-import Articles from "@/components/Articles";
+// import SelectedProjects from "@/components/SelectedProjects";
+import Experiences from "@/components/Experiences";
 import Skills from "@/components/Skills";
-import Experience from "@/components/Experience";
+import Articles from "@/components/Articles";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Articles />
-      <Experience />
+      {/* <SelectedProjects /> */}
+      <Experiences />
       <Skills />
+      <Articles />
     </>
   );
 }

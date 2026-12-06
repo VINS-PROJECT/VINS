@@ -1,782 +1,530 @@
-"use client";
-
-import { motion } from "framer-motion";
+import Link from "next/link";
 
 import {
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Rocket,
-  Layers,
-  Brain,
-  Globe,
+  ArrowUpRight,
+  Check,
 } from "lucide-react";
 
 
+/* ========================================
+   PAGE METADATA
+======================================== */
+
+export const metadata = {
+  title: "Roadmap",
+  description:
+    "Explore the development plans and future direction of VINS Portfolio 2027.",
+};
 
 
-
+/* ========================================
+   ROADMAP DATA
+======================================== */
 
 const ROADMAP = [
-
   {
     phase: "01",
     title: "Current Release",
-    status: "Live",
-    icon: CheckCircle2,
+    version: "v1.0.0",
+    status: "In Development",
+    state: "current",
+
+    description:
+      "Establishing a consistent and accessible portfolio foundation.",
 
     items: [
-
       "Portfolio Experience",
       "Projects Showcase",
       "Articles System",
+      "Professional Experience",
+      "Accessibility Features",
       "Developer Message",
       "Changelog",
-
     ],
-
   },
-
-
 
   {
     phase: "02",
     title: "Next Development",
+    version: "Upcoming",
     status: "In Progress",
-    icon: Clock,
+    state: "progress",
+
+    description:
+      "Expanding the platform through digital tracking and analytics.",
 
     items: [
-
       "Social Track Dashboard",
       "LinkedIn Growth Analytics",
       "Instagram Portfolio Archive",
-      "Github Activity Tracker",
-
+      "GitHub Activity Tracker",
     ],
-
   },
-
-
 
   {
     phase: "03",
     title: "Future Vision",
+    version: "Future",
     status: "Research",
+    state: "research",
 
-    icon: Rocket,
+    description:
+      "Exploring new possibilities for a connected personal digital ecosystem.",
 
     items: [
-
       "VINS+ Personal Ecosystem",
       "AI Assistant Integration",
       "Public Digital Profile",
       "Creative Management System",
-
     ],
-
   },
-
-
 ];
 
 
+/* ========================================
+   PAGE HEADER
+======================================== */
 
-
-
-
-
-
-
-
-
-export default function RoadmapPage(){
-
-
-
+function RoadmapHeader() {
   return (
+    <header className="mb-8 md:mb-10">
 
-    <main
-      className="
-      section-space
+      <h1
+        id="roadmap-title"
+        className="display text-foreground"
+      >
+        Roadmap
+      </h1>
 
-      bg-white
-      "
-    >
-
-
-
-      <div
+      <p
         className="
-        container-main
+          mt-3 max-w-[75ch]
+
+          text-base
+          leading-relaxed
+          text-muted
         "
       >
-
-
-
-
-
-
-
-
-
-        {/* HEADER */}
-
-
-        <motion.div
-
-
-          initial={{
-            opacity:0,
-            y:30,
-          }}
-
-
-
-          animate={{
-            opacity:1,
-            y:0,
-          }}
-
-
-
-          className="
-          mb-20
-
-          max-w-4xl
-          "
-        >
-
-
-
-
-
-
-
-          <span
-            className="
-            mb-6
-
-            inline-flex
-
-
-            rounded-full
-
-
-            border
-            border-neutral-200
-
-
-            px-5
-            py-2
-
-
-            text-xs
-
-            font-semibold
-
-
-            tracking-[0.25em]
-
-
-            text-[#C9A646]
-            "
-          >
-
-            VINS ROADMAP
-
-
-          </span>
-
-
-
-
-
-
-
-
-
-          <h1
-            className="
-            text-5xl
-            md:text-7xl
-
-
-            font-semibold
-
-
-            tracking-[-0.06em]
-
-            text-neutral-950
-            "
-          >
-
-            Building The
-
-            <br/>
-
-
-            Future Of
-
-
-            <br/>
-
-
-
-            <span
-              className="
-              text-[#C9A646]
-              "
-            >
-
-              VINS.
-
-
-            </span>
-
-
-
-
-          </h1>
-
-
-
-
-
-
-
-
-
-          <p
-            className="
-            mt-8
-
-            max-w-xl
-
-
-            leading-8
-
-
-            text-neutral-500
-            "
-          >
-
-            A transparent look into upcoming improvements,
-            experiments, and ideas planned for the VINS
-            Digital Experience ecosystem.
-
-
-          </p>
-
-
-
-
-
-
-        </motion.div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* ROADMAP GRID */}
-
-
-        <div
-          className="
-          grid
-
-          gap-6
-
-          lg:grid-cols-3
-          "
-        >
-
-
-
-
-
-
-
-          {ROADMAP.map((road,index)=>{
-
-
-            const Icon = road.icon;
-
-
-
-            return (
-
-
-
-
-              <motion.article
-
-
-                key={road.phase}
-
-
-
-                initial={{
-                  opacity:0,
-                  y:40,
-                }}
-
-
-
-                whileInView={{
-                  opacity:1,
-                  y:0,
-                }}
-
-
-
-                viewport={{
-                  once:true,
-                }}
-
-
-
-                transition={{
-                  delay:index*.1,
-                }}
-
-
-
-
-                className="
-                group
-
-
-                rounded-[32px]
-
-
-                border
-                border-neutral-200
-
-
-                bg-white
-
-
-                p-8
-
-
-
-                transition
-
-
-                hover:-translate-y-2
-
-
-                hover:shadow-[0_30px_70px_rgba(0,0,0,.07)]
-                "
-              >
-
-
-
-
-
-
-
-
-                <div
-                  className="
-                  flex
-
-                  items-center
-                  justify-between
-                  "
-                >
-
-
-
-
-
-
-                  <span
-                    className="
-                    text-sm
-
-                    text-neutral-400
-                    "
-                  >
-
-                    {road.phase}
-
-
-                  </span>
-
-
-
-
-
-
-                  <div
-                    className="
-                    flex
-
-
-                    h-12
-                    w-12
-
-
-
-                    items-center
-                    justify-center
-
-
-
-                    rounded-full
-
-
-
-                    bg-black
-
-
-
-                    text-white
-
-
-
-                    transition
-
-
-
-                    group-hover:bg-[#C9A646]
-                    "
-                  >
-
-
-                    <Icon size={20}/>
-
-
-                  </div>
-
-
-
-
-
-                </div>
-
-
-
-
-
-
-
-
-
-                <div
-                  className="
-                  mt-16
-                  "
-                >
-
-
-
-                  <span
-                    className="
-                    rounded-full
-
-
-                    bg-[#C9A646]/10
-
-
-                    px-4
-                    py-2
-
-
-                    text-xs
-
-
-                    font-semibold
-
-
-
-                    text-[#C9A646]
-                    "
-                  >
-
-
-                    {road.status}
-
-
-
-                  </span>
-
-
-
-
-
-
-
-
-
-                  <h2
-                    className="
-                    mt-6
-
-
-                    text-3xl
-
-
-                    font-semibold
-
-
-                    tracking-[-0.05em]
-                    "
-                  >
-
-
-                    {road.title}
-
-
-                  </h2>
-
-
-
-
-
-
-
-
-
-
-                  <ul
-                    className="
-                    mt-8
-
-                    space-y-4
-                    "
-                  >
-
-
-
-                    {road.items.map(item=>(
-
-
-                      <li
-
-                        key={item}
-
-
-                        className="
-                        flex
-
-                        gap-3
-
-
-                        text-sm
-
-
-                        text-neutral-500
-                        "
-                      >
-
-
-
-                        <Sparkles
-
-                          size={15}
-
-                          className="
-                          shrink-0
-
-                          text-[#C9A646]
-                          "
-                        />
-
-
-
-                        {item}
-
-
-
-
-                      </li>
-
-
-
-                    ))}
-
-
-
-                  </ul>
-
-
-
-
-
-
-                </div>
-
-
-
-
-
-
-              </motion.article>
-
-
-
-            );
-
-
-          })}
-
-
-
-
-        </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-        {/* FOOT NOTE */}
-
-
-
-        <div
-          className="
-          mt-20
-
-
-          rounded-[32px]
-
-
-
-          bg-neutral-950
-
-
-
-          p-10
-
-
-          text-white
-          "
-        >
-
-
-
-
-
-          <div
-            className="
-            flex
-
-            flex-col
-
-            gap-6
-
-
-            md:flex-row
-
-            md:items-center
-            md:justify-between
-            "
-          >
-
-
-
-
-            <div>
-
-
-              <h3
-                className="
-                text-3xl
-
-                font-semibold
-
-                tracking-[-0.05em]
-                "
-              >
-
-                Continuous Improvement
-
-
-              </h3>
-
-
-
-
-
-
-              <p
-                className="
-                mt-3
-
-                max-w-xl
-
-
-                text-white/60
-                "
-              >
-
-                VINS will continue evolving through design,
-                engineering, creativity, and technology exploration.
-
-
-              </p>
-
-
-
-
-            </div>
-
-
-
-
-
-
-
-
-            <Globe
-              size={42}
-
-              className="
-              text-[#C9A646]
-              "
-            />
-
-
-
-
-          </div>
-
-
-
-
-        </div>
-
-
-
-
-
-
+        The direction, upcoming improvements,
+        and future development of VINS Portfolio.
+      </p>
+
+    </header>
+  );
+}
+
+
+/* ========================================
+   ROADMAP MILESTONE
+======================================== */
+
+function RoadmapMilestone({ milestone }) {
+  const isCurrent = milestone.state === "current";
+
+  return (
+    <li
+      data-state={milestone.state}
+      className="roadmap-milestone"
+    >
+
+      {/* Timeline node */}
+
+      <div
+        className="roadmap-node"
+        aria-hidden="true"
+      >
+        <span className="roadmap-dot" />
       </div>
 
 
-    </main>
+      {/* Milestone content */}
 
+      <div
+        className={`
+          roadmap-content
+
+          min-w-0
+          rounded-lg
+
+          p-5
+          md:p-6
+
+          ${
+            isCurrent
+              ? "bg-brand-soft"
+              : "bg-surface-alt"
+          }
+        `}
+      >
+
+        {/* Phase and status */}
+
+        <div
+          className="
+            flex flex-wrap
+            items-center justify-between
+            gap-x-3 gap-y-1
+          "
+        >
+          <span
+            className="
+              text-xs
+              font-medium
+              tabular-nums
+              text-muted
+            "
+          >
+            Phase {milestone.phase}
+          </span>
+
+          <span
+            className={`
+              text-xs
+              font-medium
+              leading-relaxed
+
+              ${
+                isCurrent
+                  ? "text-brand-ink"
+                  : "text-muted"
+              }
+            `}
+          >
+            {milestone.status}
+          </span>
+        </div>
+
+
+        {/* Version */}
+
+        <p
+          className="
+            mt-4
+
+            text-sm
+            font-medium
+            tabular-nums
+
+            text-muted
+          "
+        >
+          {milestone.version}
+        </p>
+
+
+        {/* Milestone title */}
+
+        <h3
+          className="
+            mt-1
+            wrap-anywhere
+
+            text-xl
+            font-semibold
+            leading-snug
+            tracking-tight
+
+            text-foreground
+          "
+        >
+          {milestone.title}
+        </h3>
+
+
+        {/* Description */}
+
+        <p
+          className="
+            mt-3
+
+            text-sm
+            leading-relaxed
+            text-muted
+          "
+        >
+          {milestone.description}
+        </p>
+
+
+        {/* Development items */}
+
+        <ul className="mt-5 space-y-3">
+          {milestone.items.map((item) => (
+            <li
+              key={item}
+              className="
+                flex min-w-0
+                items-start gap-2.5
+              "
+            >
+              <span
+                aria-hidden="true"
+                className="
+                  mt-[0.55em]
+
+                  size-[5px]
+                  shrink-0
+
+                  rounded-full
+                  bg-foreground
+                "
+              />
+
+              <span
+                className="
+                  min-w-0
+                  wrap-anywhere
+
+                  text-sm
+                  leading-relaxed
+                  text-muted
+                "
+              >
+                {item}
+              </span>
+            </li>
+          ))}
+        </ul>
+
+      </div>
+
+    </li>
   );
+}
 
 
+/* ========================================
+   ROADMAP LEGEND
+======================================== */
+
+function RoadmapLegend() {
+  const legend = [
+    {
+      label: "Current phase",
+      state: "current",
+    },
+    {
+      label: "In progress",
+      state: "progress",
+    },
+    {
+      label: "Research",
+      state: "research",
+    },
+  ];
+
+  return (
+    <ul
+      aria-label="Roadmap status legend"
+      className="
+        mt-7
+
+        flex flex-wrap
+        items-center justify-center
+
+        gap-x-6 gap-y-3
+
+        md:mt-9
+      "
+    >
+      {legend.map((item) => (
+        <li
+          key={item.state}
+          className="
+            inline-flex
+            items-center gap-2
+
+            text-xs
+            leading-relaxed
+            text-muted
+          "
+        >
+          <span
+            data-state={item.state}
+            aria-hidden="true"
+            className="roadmap-legend-dot"
+          />
+
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+/* ========================================
+   ROADMAP TIMELINE
+======================================== */
+
+function RoadmapTimeline() {
+  return (
+    <section
+      aria-labelledby="development-roadmap-title"
+      className="min-w-0"
+    >
+
+      <div className="mb-6 md:mb-8">
+        <h2
+          id="development-roadmap-title"
+          className="heading-lg"
+        >
+          Development Roadmap
+        </h2>
+
+        <p
+          className="
+            mt-2
+
+            text-sm
+            leading-relaxed
+            text-muted
+          "
+        >
+          Three phases of development and
+          long-term exploration.
+        </p>
+      </div>
+
+
+      {/* Timeline */}
+
+      <ol
+        role="list"
+        className="roadmap-timeline"
+      >
+        {ROADMAP.map((milestone) => (
+          <RoadmapMilestone
+            key={milestone.phase}
+            milestone={milestone}
+          />
+        ))}
+      </ol>
+
+
+      <RoadmapLegend />
+
+    </section>
+  );
+}
+
+
+/* ========================================
+   DEVELOPMENT NOTE
+======================================== */
+
+function DevelopmentNote() {
+  return (
+    <section
+      aria-labelledby="development-note-title"
+      className="
+        mt-10
+
+        md:mt-12
+        lg:mt-14
+      "
+    >
+
+      <h2
+        id="development-note-title"
+        className="heading-lg"
+      >
+        Continuous Improvement
+      </h2>
+
+      <p
+        className="
+          mt-3
+          max-w-[85ch]
+
+          text-base
+          leading-[1.8]
+          text-muted
+        "
+      >
+        VINS Portfolio will continue evolving through
+        design, engineering, creativity, and technology
+        exploration.
+      </p>
+
+      <p
+        className="
+          mt-3
+          max-w-[85ch]
+
+          text-sm
+          leading-relaxed
+          text-muted
+        "
+      >
+        Roadmap priorities and planned features may
+        change throughout the development process.
+      </p>
+
+
+      <Link
+        href="/changelog"
+        className="
+          mt-4
+
+          inline-flex min-h-[44px]
+          items-center gap-2
+
+          text-sm
+          font-medium
+          text-foreground
+
+          underline-offset-4
+          hover:underline
+        "
+      >
+        View changelog
+
+        <ArrowUpRight
+          size={17}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="shrink-0"
+        />
+      </Link>
+
+    </section>
+  );
+}
+
+
+/* ========================================
+   ROADMAP PAGE
+======================================== */
+
+export default function RoadmapPage() {
+  return (
+    <section
+      aria-labelledby="roadmap-title"
+      className="
+        roadmap-page
+
+        w-full
+
+        bg-background
+        font-sans
+        text-foreground
+
+        pt-8 pb-12
+
+        md:pt-10 md:pb-14
+        lg:pt-14 lg:pb-16
+      "
+    >
+      <div className="container-main">
+
+        <RoadmapHeader />
+
+        <RoadmapTimeline />
+
+        <DevelopmentNote />
+
+      </div>
+    </section>
+  );
 }

@@ -1,12 +1,16 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+
+import {
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+
 import {
   ArrowUpRight,
+  GraduationCap,
   LayoutDashboard,
   Code2,
   ChartNoAxesCombined,
@@ -25,38 +29,167 @@ const tabs = [
 
 const contents = {
   about: {
-    title: "Creating digital products with purpose.",
+    title: "A little about me.",
     description:
-      "I'm Kevin Simorangkir, an informatics graduate focused on crafting meaningful digital experiences through design, technology, and analytical thinking.",
-    button: "Get to Know Me",
+      "I'm an informatics graduate interested in UI/UX design, web development, and data analysis.",
+    detail:
+      "My projects reflect how I approach problems through design and technology.",
+    button: "More about me",
     href: "/about",
   },
+
   project: {
-    title: "Turning ideas into digital experiences.",
+    title: "Projects and case studies.",
     description:
-      "Explore my collection of projects, ranging from UI/UX design and web development to data analysis and creative digital solutions.",
-    button: "View Projects",
+      "A collection of my work in interface design, website development, and data analysis.",
+    detail: null,
+    button: "View all projects",
     href: "/projects",
   },
 };
 
+const profile = [
+  {
+    label: "Education",
+    title: "Informatics",
+    icon: GraduationCap,
+  },
+  {
+    label: "Design",
+    title: "UI/UX Design",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Development",
+    title: "Web Development",
+    icon: Code2,
+  },
+  {
+    label: "Analytics",
+    title: "Data Analysis",
+    icon: ChartNoAxesCombined,
+  },
+];
+
 const categories = [
   {
     title: "UI/UX Design",
-    description: "User-centered digital experiences",
+    description: "Interfaces and interactive prototypes",
     icon: LayoutDashboard,
   },
   {
     title: "Web Development",
-    description: "Modern and responsive websites",
+    description: "Responsive and functional websites",
     icon: Code2,
   },
   {
     title: "Data Analysis",
-    description: "Data-driven insights and solutions",
+    description: "Dashboards and analytical insights",
     icon: ChartNoAxesCombined,
   },
 ];
+
+
+/* Profile overview */
+
+function ProfileOverview() {
+  return (
+    <ul className="grid gap-4">
+      {profile.map((item) => {
+        const Icon = item.icon;
+
+        return (
+          <li
+            key={item.label}
+            className="flex items-center gap-3"
+          >
+            <div
+              className="
+                grid size-10 shrink-0
+                place-items-center
+                rounded-md
+                bg-background
+                text-foreground
+              "
+            >
+              <Icon
+                size={19}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs text-muted">
+                {item.label}
+              </p>
+
+              <p className="mt-0.5 text-sm font-medium">
+                {item.title}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+
+/* Project categories */
+
+function ProjectCategories() {
+  return (
+    <ul className="grid gap-5">
+      {categories.map((category) => {
+        const Icon = category.icon;
+
+        return (
+          <li
+            key={category.title}
+            className="flex items-start gap-3"
+          >
+            <div
+              className="
+                grid size-11 shrink-0
+                place-items-center
+
+                rounded-md
+                bg-background
+                text-foreground
+              "
+            >
+              <Icon
+                size={21}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <h3
+                className="
+                  text-[15px]
+                  font-semibold
+                  leading-relaxed
+                "
+              >
+                {category.title}
+              </h3>
+
+              <p className="mt-1 text-sm text-muted">
+                {category.description}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+
+/* Main section */
 
 export default function AboutProjectSection() {
   const [active, setActive] = useState("about");
@@ -66,255 +199,218 @@ export default function AboutProjectSection() {
   const isAbout = active === "about";
   const current = contents[active];
 
+  const transition = {
+    duration: reduceMotion ? 0 : 0.25,
+    ease: "easeInOut",
+  };
+
   return (
     <section
       id="discover"
       aria-labelledby="discover-title"
-      className="section-space bg-white"
+      className="
+        w-full
+        bg-background
+        text-foreground
+
+        py-6
+        md:py-8
+        lg:py-10
+      "
     >
       <div className="container-main">
+
+        {/* Section heading and content switch */}
+
         <div
           className="
-            mb-12
-            flex flex-col gap-6
-            md:flex-row
-            md:items-end
-            md:justify-between
+            mb-5
+            flex flex-col gap-3
+
+            sm:flex-row
+            sm:items-center
+            sm:justify-between
+
+            md:mb-6
           "
         >
           <h2
             id="discover-title"
-            className="heading-xl"
+            className="heading-lg"
           >
-            Discover
-
-            <span
-              className="
-                block
-                text-[var(--color-brand-ink)]
-              "
-            >
-              My Work.
-            </span>
+            Explore my portfolio
           </h2>
 
           <div
             role="group"
-            aria-label="Discover content"
+            aria-label="Portfolio content"
             className="
-              flex w-fit items-center gap-1
-              rounded-[var(--radius-md)]
-              border border-[var(--color-border)]
-              bg-white p-1
+              inline-flex w-fit
+              shrink-0 items-center gap-1
+
+              rounded-md
+              bg-surface-alt
+              p-1
             "
           >
-            {tabs.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setActive(tab.key)}
-                aria-pressed={active === tab.key}
-                className={`
-                  rounded-[var(--radius-sm)]
-                  px-5 py-3
-                  text-sm font-medium
-                  whitespace-nowrap
-                  transition-colors
-                  sm:px-7
+            {tabs.map((tab) => {
+              const selected = active === tab.key;
 
-                  ${
-                    active === tab.key
-                      ? `
-                        bg-[var(--color-brand)]
-                        text-[var(--color-on-brand)]
-                      `
-                      : `
-                        text-[var(--color-muted)]
-                        hover:bg-[var(--color-brand-soft)]
-                        hover:text-[var(--color-brand-ink)]
-                      `
-                  }
-                `}
-              >
-                {tab.label}
-              </button>
-            ))}
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActive(tab.key)}
+                  aria-pressed={selected}
+                  aria-controls="discover-content"
+                  className={`
+                    min-h-11
+                    whitespace-nowrap
+
+                    rounded-sm
+                    px-4
+
+                    text-sm font-medium
+                    transition-colors duration-200
+
+                    ${
+                      selected
+                        ? "bg-foreground text-background"
+                        : `
+                          text-muted
+                          hover:bg-foreground
+                          hover:text-background
+                        `
+                    }
+                  `}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
+
+        {/* Content layout */}
+
         <div
+          id="discover-content"
           className="
-            grid gap-5
+            grid items-stretch
+            gap-4
+
             md:grid-cols-2
-            lg:gap-6
+            md:gap-6
+
+            lg:gap-8
           "
         >
+
+          {/* Text content */}
+
           <motion.div
-            layout={!reduceMotion}
-            transition={{
-              duration: reduceMotion ? 0 : 0.5,
-              ease: "easeInOut",
-            }}
+            layout={reduceMotion ? false : "position"}
+            transition={transition}
             className={`
-              min-w-0
-              ${isAbout ? "order-1" : "order-2"}
+              order-1
+              flex min-w-0
+              items-center
+
+              py-2
+              md:px-4 md:py-6
+              lg:px-6
+
+              ${isAbout ? "md:order-2" : "md:order-1"}
             `}
           >
-            <div
-              className="
-                relative h-full
-                min-h-[360px]
-                overflow-hidden
-                rounded-[var(--radius-lg)]
-                border border-[var(--color-border)]
-                bg-[var(--color-surface-alt)]
-                md:min-h-[460px]
-                lg:min-h-[520px]
-              "
+            <motion.div
+              key={active}
+              initial={
+                reduceMotion
+                  ? false
+                  : { opacity: 0, y: 5 }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={transition}
+              className="w-full"
             >
-              {isAbout ? (
-                <motion.div
-                  key="about-image"
-                  initial={
-                    reduceMotion
-                      ? false
-                      : { opacity: 0 }
-                  }
-                  animate={{ opacity: 1 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.4,
-                  }}
-                  className="absolute inset-0"
-                >
-                  <Image
-                    src="/hero.png"
-                    alt="Kevin Simorangkir"
-                    fill
-                    sizes="(min-width: 1440px) 660px, (min-width: 768px) 50vw, 100vw"
-                    className="object-contain object-bottom"
-                  />
+              <h3 className="heading-md">
+                {current.title}
+              </h3>
 
-                  <div
-                    aria-hidden="true"
-                    className="
-                      absolute bottom-0 left-0
-                      h-1 w-20
-                      bg-[var(--color-brand)]
-                    "
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="project-content"
-                  initial={
-                    reduceMotion
-                      ? false
-                      : { opacity: 0, y: 10 }
-                  }
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: reduceMotion ? 0 : 0.4,
-                  }}
+              <p
+                className="
+                  mt-3
+                  max-w-[55ch]
+
+                  text-[15px]
+                  leading-[1.75]
+                  text-muted
+                "
+              >
+                {current.description}
+              </p>
+
+              {current.detail && (
+                <p
                   className="
-                    flex h-full min-h-[360px]
-                    flex-col justify-center
-                    p-7
-                    md:min-h-[460px]
-                    lg:min-h-[520px] lg:p-12
+                    mt-2
+                    max-w-[55ch]
+
+                    text-[15px]
+                    leading-[1.75]
+                    text-muted
                   "
                 >
-                  {categories.map((category, index) => {
-                    const Icon = category.icon;
-
-                    return (
-                      <div
-                        key={category.title}
-                        className="
-                          group flex items-center
-                          gap-4
-                          border-b
-                          border-[var(--color-border)]
-                          py-7
-                          last:border-b-0
-                          lg:gap-6
-                        "
-                      >
-                        <div
-                          className="
-                            grid size-12 shrink-0
-                            place-items-center
-                            rounded-[var(--radius-md)]
-                            bg-[var(--color-brand-soft)]
-                            text-[var(--color-brand-ink)]
-                            lg:size-14
-                          "
-                        >
-                          <Icon
-                            size={24}
-                            strokeWidth={1.75}
-                            aria-hidden="true"
-                          />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <h3
-                            className="
-                              text-lg font-semibold
-                              tracking-tight
-                              lg:text-xl
-                            "
-                          >
-                            {category.title}
-                          </h3>
-
-                          <p className="mt-1 text-sm text-muted">
-                            {category.description}
-                          </p>
-                        </div>
-
-                        <span
-                          aria-hidden="true"
-                          className="
-                            hidden text-xs
-                            font-medium
-                            text-[var(--color-brand-ink)]
-                            sm:block
-                          "
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </motion.div>
+                  {current.detail}
+                </p>
               )}
-            </div>
+
+              <Link
+                href={current.href}
+                className="btn btn-primary mt-5"
+              >
+                {current.button}
+
+                <ArrowUpRight
+                  size={16}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </Link>
+            </motion.div>
           </motion.div>
 
+
+          {/* Profile or project overview */}
+
           <motion.div
-            layout={!reduceMotion}
-            transition={{
-              duration: reduceMotion ? 0 : 0.5,
-              ease: "easeInOut",
-            }}
+            layout={reduceMotion ? false : "position"}
+            transition={transition}
             className={`
-              min-w-0
-              ${isAbout ? "order-2" : "order-1"}
+              order-2 min-w-0
+
+              ${
+                isAbout
+                  ? "md:order-1"
+                  : "md:order-2"
+              }
             `}
           >
             <div
               className="
                 flex h-full
-                min-h-[360px]
-                items-center
-                rounded-[var(--radius-lg)]
-                border border-[var(--color-border)]
-                bg-white
-                p-7
-                transition-colors
-                hover:border-[var(--color-brand)]
-                md:min-h-[460px]
-                lg:min-h-[520px] lg:p-12
+                flex-col justify-center
+
+                rounded-lg
+                bg-surface-alt
+
+                p-5
+                md:p-6
               "
             >
               <motion.div
@@ -322,54 +418,20 @@ export default function AboutProjectSection() {
                 initial={
                   reduceMotion
                     ? false
-                    : { opacity: 0, y: 12 }
+                    : { opacity: 0 }
                 }
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.4,
-                  ease: "easeOut",
-                }}
-                className="w-full"
+                animate={{ opacity: 1 }}
+                transition={transition}
               >
-                <h3
-                  className="
-                    heading-lg
-                    max-w-xl
-                    text-[var(--color-foreground)]
-                  "
-                >
-                  {current.title}
-                </h3>
-
-                <p
-                  className="
-                    body-large
-                    mt-6 max-w-lg
-                  "
-                >
-                  {current.description}
-                </p>
-
-                <Link
-                  href={current.href}
-                  className="btn btn-primary group mt-8"
-                >
-                  {current.button}
-
-                  <ArrowUpRight
-                    size={17}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                    className="
-                      motion-safe:transition-transform
-                      motion-safe:group-hover:translate-x-0.5
-                      motion-safe:group-hover:-translate-y-0.5
-                    "
-                  />
-                </Link>
+                {isAbout ? (
+                  <ProfileOverview />
+                ) : (
+                  <ProjectCategories />
+                )}
               </motion.div>
             </div>
           </motion.div>
+
         </div>
       </div>
     </section>

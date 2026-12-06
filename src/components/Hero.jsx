@@ -1,257 +1,418 @@
-
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 
-const partners = [
+
+/* ========================================
+   ORGANIZATIONS DATA
+======================================== */
+
+const organizations = [
   {
+    id: "namura",
+    name: "Namura Property",
+    image: "/Logo/Partner/Namura-Property.png",
+  },
+  {
+    id: "telkom-indonesia",
     name: "Telkom Indonesia",
-    image: "/Logos/Partners/telkom.png",
+    image: "/Logo/Partner/Telkom-Indonesia.png",
   },
   {
-    name: "Institut Teknologi Sumatera",
-    image: "/Logos/Partners/itera.png",
+    id: "media-selaras",
+    name: "Yayasan Media Selaras Cendekiawan",
+    image: "/Logo/Partner/Media-Selaras.png",
   },
   {
+    id: "digistar-club",
+    name: "Digistar Club",
+    image: "/Logo/Partner/Digistar-Club.png",
+  },
+  {
+    id: "digistar-class",
     name: "Digistar Class",
-    image: "/Logos/Partners/digistar.png",
+    image: "/Logo/Partner/Digistar-Class.png",
   },
   {
+    id: "dppi",
     name: "Duta Potensi Pemuda Indonesia",
-    image: "/Logos/Partners/dppi.png",
+    image: "/Logo/Partner/Duta-Potensi-Pemuda-Indonesia.png",
+  },
+  {
+    id: "llf",
+    name: "Lampung Leadership Forum",
+    image: "/Logo/Partner/Lampung-Leadership-Forum.png",
   },
 ];
 
-export default function Hero() {
-  const reduceMotion = useReducedMotion();
-  const [paused, setPaused] = useState(false);
 
+/* ========================================
+   PROFILE IMAGE
+======================================== */
+
+function ProfileImage() {
+  const clipId = useId();
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <figure
+      className="
+        relative mx-auto w-full
+        max-w-65
+
+        md:mx-0
+        md:max-w-70
+        md:justify-self-end
+
+        lg:max-w-[320px]
+      "
+    >
+      <svg
+        width="0"
+        height="0"
+        aria-hidden="true"
+        className="absolute"
+      >
+        <defs>
+          <clipPath
+            id={clipId}
+            clipPathUnits="objectBoundingBox"
+          >
+            <path
+              d="
+                M 0.035 0
+                H 0.965
+                Q 1 0 1 0.035
+
+                V 0.84
+                Q 1 0.88 0.955 0.88
+
+                H 0.76
+                Q 0.70 0.88 0.70 0.94
+
+                V 0.96
+                Q 0.70 1 0.65 1
+
+                H 0.045
+                Q 0 1 0 0.96
+
+                V 0.035
+                Q 0 0 0.035 0
+
+                Z
+              "
+            />
+          </clipPath>
+        </defs>
+      </svg>
+
+      <div
+        className="
+          relative
+          aspect-4/5
+          overflow-hidden
+          bg-surface-alt
+        "
+        style={{
+          clipPath: `url("#${clipId}")`,
+        }}
+      >
+        {failed ? (
+          <div
+            className="
+              absolute inset-0
+              flex items-center justify-center
+              p-4 text-center
+              text-sm text-muted
+            "
+          >
+            Profile photo unavailable
+          </div>
+        ) : (
+          <Image
+            src="/hero.png"
+            alt="Portrait of Kevin Simorangkir"
+            fill
+            priority
+            unoptimized
+            onError={() => setFailed(true)}
+            sizes="
+              (max-width: 767px) 260px,
+              (max-width: 1023px) 280px,
+              320px
+            "
+            className="
+              object-contain
+              object-bottom
+            "
+          />
+        )}
+      </div>
+    </figure>
+  );
+}
+
+
+/* ========================================
+   ORGANIZATION LOGO
+======================================== */
+
+function OrganizationLogo({
+  organization,
+  duplicate = false,
+}) {
+  return (
+    <div
+      className="
+        flex shrink-0
+        items-center justify-center
+
+        h-15 w-30
+
+        sm:h-18 sm:w-36
+
+        lg:h-20 lg:w-40
+      "
+    >
+      <Image
+        src={organization.image}
+        alt={duplicate ? "" : organization.name}
+        width={600}
+        height={300}
+        unoptimized
+        draggable={false}
+        onError={() => {
+          console.error(
+            "Failed to load logo:",
+            organization.image
+          );
+        }}
+        className="
+          h-full w-full
+          object-contain
+        "
+      />
+    </div>
+  );
+}
+
+
+/* ========================================
+   ORGANIZATION CAROUSEL
+======================================== */
+
+function OrganizationCarousel() {
+  return (
+    <div
+      role="region"
+      aria-label="Organizations and experiences"
+      className="mt-6 md:mt-8"
+    >
+      <div
+        className="partner-carousel"
+        tabIndex={0}
+        aria-label="Organization logos"
+      >
+        <div className="partner-track">
+
+          {[0, 1].map((group) => (
+            <div
+              key={group}
+
+              aria-hidden={
+                group === 1
+                  ? true
+                  : undefined
+              }
+
+              className={`
+                partner-group
+                ${
+                  group === 1
+                    ? "partner-duplicate"
+                    : ""
+                }
+              `}
+            >
+              {organizations.map((organization) => (
+                <OrganizationLogo
+                  key={`${group}-${organization.id}`}
+                  organization={organization}
+                  duplicate={group === 1}
+                />
+              ))}
+            </div>
+          ))}
+
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+/* ========================================
+   HERO SECTION
+======================================== */
+
+export default function Hero() {
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
       className="
-        relative w-full overflow-hidden
-        bg-white font-sans
-        text-[var(--color-foreground)]
+        w-full
+        bg-background
+        text-foreground
       "
     >
       <div
         className="
           container-main
-          grid min-h-[calc(100svh_-_var(--navbar-height))]
-          items-center gap-12
-          pb-12 pt-28
-          lg:grid-cols-[1.15fr_0.85fr]
-          lg:gap-20 lg:pb-16 lg:pt-32
+
+          pt-8 pb-4
+
+          md:pt-10 md:pb-5
+          lg:pt-14 lg:pb-6
         "
       >
-        <motion.div
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 16 }
-          }
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.5,
-            ease: "easeOut",
-          }}
-          className="min-w-0"
-        >
-          <h1
-            id="hero-title"
-            className="
-              text-[clamp(3rem,5.5vw,5.5rem)]
-              font-semibold
-              leading-[1.08]
-              tracking-[-0.065em]
-            "
-          >
-            Design with
-            <br className="hidden sm:block" />
-            {" "}purpose.
-
-            <span
-              className="
-                mt-1 block
-                text-[var(--color-brand-ink)]
-              "
-            >
-              Create with intention.
-            </span>
-          </h1>
-
-          <p className="body-large mt-7 max-w-[52ch]">
-            I&apos;m{" "}
-            <span
-              className="
-                font-semibold
-                text-[var(--color-foreground)]
-              "
-            >
-              Kevin Simorangkir
-            </span>
-            , an informatics graduate exploring the
-            intersection of design, technology, and data
-            to create meaningful digital experiences.
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link
-              href="/projects"
-              className="btn btn-primary group"
-            >
-              View Projects
-
-              <ArrowUpRight
-                size={17}
-                strokeWidth={1.8}
-                aria-hidden="true"
-                className="
-                  motion-safe:transition-transform
-                  motion-safe:group-hover:-translate-y-0.5
-                  motion-safe:group-hover:translate-x-0.5
-                "
-              />
-            </Link>
-
-            <Link
-              href="/about"
-              className="btn btn-secondary"
-            >
-              About Me
-            </Link>
-          </div>
-        </motion.div>
-
-        <motion.figure
-          initial={
-            reduceMotion
-              ? false
-              : { opacity: 0, y: 20 }
-          }
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.6,
-            delay: reduceMotion ? 0 : 0.1,
-            ease: "easeOut",
-          }}
+        <div
           className="
-            mx-auto w-full max-w-[440px]
-            lg:mx-0 lg:justify-self-end
+            hero-layout
+
+            grid min-w-0
+            items-center
+            gap-6
+
+            md:grid-cols-[minmax(0,1fr)_280px]
+            md:gap-8
+
+            lg:grid-cols-[minmax(0,1fr)_320px]
+            lg:gap-12
           "
         >
-          <div
-            className="
-              relative aspect-[4/5]
-              overflow-hidden
-              rounded-[var(--radius-lg)]
-              bg-[var(--color-surface-alt)]
-            "
-          >
-            <Image
-              src="/hero.png"
-              alt="Kevin Simorangkir"
-              fill
-              priority
-              sizes="(max-width: 480px) 100vw, 440px"
-              className="object-contain object-bottom"
-            />
 
-            <div
-              aria-hidden="true"
+          {/* Introduction */}
+
+          <div className="min-w-0">
+
+            <h1
+              id="hero-title"
               className="
-                absolute bottom-0 left-0
-                h-1 w-20
-                bg-[var(--color-brand)]
+                wrap-anywhere
+
+                font-semibold
+                leading-tight
+                tracking-[-0.035em]
+
+                text-[1.75rem]
+                sm:text-[2rem]
+                lg:text-[2.5rem]
               "
-            />
-          </div>
-        </motion.figure>
-      </div>
-
-      {partners.length > 0 && (
-        <div
-          role="region"
-          aria-label="Organizations and experiences"
-          className="relative w-full py-8 lg:py-12"
-        >
-          <button
-            type="button"
-            onClick={() => setPaused((prev) => !prev)}
-            className="
-              sr-only
-              focus:not-sr-only
-              focus:absolute
-              focus:left-4
-              focus:top-0
-              focus:z-10
-              focus:rounded-md
-              focus:bg-white
-              focus:px-3
-              focus:py-2
-              motion-reduce:hidden
-            "
-          >
-            {paused ? "Resume carousel" : "Pause carousel"}
-          </button>
-
-          <div className="partner-carousel">
-            <div
-              className="partner-track"
-              style={{
-                animationPlayState: paused
-                  ? "paused"
-                  : undefined,
-              }}
             >
-              {[0, 1].map((group) => (
-                <div
-                  key={group}
-                  aria-hidden={group === 1 ? true : undefined}
-                  className={
-                    group === 1
-                      ? "partner-group partner-duplicate"
-                      : "partner-group"
-                  }
-                >
-                  {partners.map((partner) => (
-                    <div
-                      key={partner.name}
-                      className="
-                        flex h-20 w-36 shrink-0
-                        items-center justify-center
-                        sm:w-44 lg:w-48
-                      "
-                    >
-                      <Image
-                        src={partner.image}
-                        alt={group === 1 ? "" : partner.name}
-                        width={192}
-                        height={80}
-                        className="
-                          h-14 w-full
-                          object-contain
-                          opacity-60 grayscale
-                          motion-safe:transition-all
-                          motion-safe:duration-300
-                          hover:opacity-100
-                          hover:grayscale-0
-                        "
-                      />
-                    </div>
-                  ))}
-                </div>
-              ))}
+              Hi, I&apos;m Kevin Simorangkir.
+            </h1>
+
+
+            {/* Professional focus */}
+
+            <p
+              className="
+                mt-3
+
+                text-sm
+                font-medium
+                leading-relaxed
+                text-foreground
+
+                md:text-base
+              "
+            >
+              UI/UX Design, Data &amp; Development
+            </p>
+
+
+            {/* Description */}
+
+            <p
+              className="
+                mt-3
+                max-w-[58ch]
+
+                text-[0.9375rem]
+                leading-[1.75]
+                text-muted
+
+                lg:text-base
+              "
+            >
+              An informatics graduate with an interest
+              in designing intuitive interfaces,
+              analyzing data, and building functional
+              digital products.
+            </p>
+
+
+            {/* Action buttons */}
+
+            <div
+              className="
+                mt-5
+
+                flex flex-wrap
+                items-center gap-2.5
+
+                sm:gap-3
+              "
+            >
+              <Link
+                href="/projects"
+                className="
+                  btn btn-primary
+                  max-w-full
+                  px-3 sm:px-5
+                "
+              >
+                View Projects
+
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
+              </Link>
+
+              <Link
+                href="/about"
+                className="
+                  btn btn-secondary
+                  max-w-full
+                  px-3 sm:px-5
+                "
+              >
+                About Me
+              </Link>
             </div>
+
           </div>
+
+
+          {/* Profile image */}
+
+          <ProfileImage />
+
         </div>
-      )}
+
+
+        {/* Organization carousel */}
+
+        <OrganizationCarousel />
+
+      </div>
     </section>
   );
 }

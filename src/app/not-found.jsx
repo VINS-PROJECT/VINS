@@ -1,157 +1,275 @@
-
 "use client";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
 
-export default function NotFound() {
+import {
+  ArrowLeft,
+  ArrowUpRight,
+} from "lucide-react";
+
+
+/* ========================================
+   ERROR CONFIGURATION
+======================================== */
+
+const ERROR_CODE = "404";
+
+const SITE_NAME = "VINS Portfolio 2027";
+
+
+/* ========================================
+   ERROR CONTENT
+======================================== */
+
+function ErrorContent() {
+  return (
+    <div className="min-w-0 text-center">
+
+      {/* Error code */}
+
+      <p
+        aria-hidden="true"
+        className="
+          not-found-code
+
+          text-[5rem]
+          font-semibold
+          leading-none
+          tracking-[-0.075em]
+          tabular-nums
+
+          text-foreground
+
+          sm:text-[6rem]
+          md:text-[7rem]
+          lg:text-[8rem]
+        "
+      >
+        {ERROR_CODE}
+      </p>
+
+
+      {/* Error title */}
+
+      <h1
+        id="not-found-title"
+        className="
+          mt-5
+          wrap-anywhere
+
+          text-[1.5rem]
+          font-semibold
+          leading-tight
+          tracking-tight
+
+          text-foreground
+
+          md:text-[1.75rem]
+          lg:text-[2rem]
+        "
+      >
+        <span className="sr-only">
+          Error {ERROR_CODE}:{" "}
+        </span>
+
+        Page not found
+      </h1>
+
+
+      {/* Error description */}
+
+      <p
+        className="
+          mx-auto mt-4
+          max-w-[45ch]
+
+          text-sm
+          leading-[1.8]
+          text-muted
+
+          md:text-base
+        "
+      >
+        The page you&apos;re looking for
+        doesn&apos;t exist or may have been moved.
+      </p>
+
+    </div>
+  );
+}
+
+
+/* ========================================
+   ERROR NAVIGATION
+======================================== */
+
+function ErrorNavigation() {
   const router = useRouter();
-  const reduceMotion = useReducedMotion();
+
+  function handleGoBack() {
+    try {
+      const referrer = document.referrer
+        ? new URL(document.referrer)
+        : null;
+
+      const sameOrigin =
+        referrer?.origin === window.location.origin;
+
+      if (sameOrigin && window.history.length > 1) {
+        router.back();
+        return;
+      }
+    } catch {
+      // Fall back to the homepage.
+    }
+
+    router.replace("/");
+  }
 
   return (
-    <section
+    <div
       className="
-        relative
-        flex min-h-[85svh]
-        items-center justify-center
-        bg-white
-        px-6 py-20
+        not-found-actions
+
+        mt-6
+        flex flex-col
+
+        items-stretch
+        justify-center
+
+        gap-3
+
+        sm:flex-row
+        sm:items-center
+
+        md:mt-8
       "
     >
-      <motion.div
-        initial={
-          reduceMotion
-            ? false
-            : { opacity: 0, y: 16 }
-        }
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: reduceMotion ? 0 : 0.5,
-          ease: "easeOut",
-        }}
-        className="w-full max-w-xl text-center"
+
+      {/* Previous page */}
+
+      <button
+        type="button"
+        onClick={handleGoBack}
+        className="
+          btn btn-secondary
+
+          max-w-full
+          gap-2
+        "
       >
+        <ArrowLeft
+          size={17}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="shrink-0"
+        />
 
-        {/* BRAND */}
-        <Link
-          href="/"
-          className="
-            inline-block
-            mb-12
-            text-xl font-bold
-            tracking-[0.2em]
-            text-[var(--color-foreground)]
-          "
-        >
-          AUREN
-          <span className="text-[var(--color-brand)]">
-            .
-          </span>
-        </Link>
+        Go back
+      </button>
 
-        {/* ERROR LABEL */}
-        <p className="eyebrow mb-4">
-          Error — Page Not Found
-        </p>
 
-        {/* ERROR CODE */}
-        <h1
-          className="
-            text-[clamp(7rem,18vw,12rem)]
-            font-semibold
-            leading-none
-            tracking-[-0.09em]
-            text-[var(--color-brand)]
-          "
-        >
-          404
-        </h1>
+      {/* Homepage */}
 
-        {/* TITLE */}
-        <h2
-          className="
-            mt-6
-            text-3xl md:text-4xl
-            font-semibold
-            tracking-[-0.04em]
-            text-[var(--color-foreground)]
-          "
-        >
-          Lost in the details.
-        </h2>
+      <Link
+        href="/"
+        className="
+          btn btn-primary
 
-        {/* DESCRIPTION */}
-        <p
-          className="
-            mx-auto mt-4
-            max-w-sm
-            text-sm md:text-base
-            leading-relaxed
-            text-muted
-          "
-        >
-          The page you&apos;re looking for doesn&apos;t
-          exist or may have been moved.
-        </p>
+          max-w-full
+          gap-2
+        "
+      >
+        Back to home
 
-        {/* ACTIONS */}
+        <ArrowUpRight
+          size={17}
+          strokeWidth={1.75}
+          aria-hidden="true"
+          className="shrink-0"
+        />
+      </Link>
+
+    </div>
+  );
+}
+
+
+/* ========================================
+   ERROR FOOTNOTE
+======================================== */
+
+function ErrorFootnote() {
+  return (
+    <p
+      className="
+        mt-10
+
+        text-center
+        text-xs
+        leading-relaxed
+        text-muted
+
+        md:mt-12
+      "
+    >
+      {SITE_NAME}
+    </p>
+  );
+}
+
+
+/* ========================================
+   NOT FOUND PAGE
+======================================== */
+
+export default function NotFound() {
+  return (
+    <section
+      aria-labelledby="not-found-title"
+      className="
+        not-found-page
+
+        flex w-full
+        min-h-[65svh]
+
+        items-center
+        justify-center
+
+        bg-background
+        font-sans
+        text-foreground
+
+        py-12
+
+        md:py-16
+        lg:py-20
+      "
+    >
+
+      <div className="container-main">
+
         <div
           className="
-            mt-8
-            flex flex-col
-            items-stretch justify-center
-            gap-3
-            sm:flex-row
+            mx-auto
+            w-full min-w-0
+            max-w-xl
+
+            text-center
           "
         >
-          <button
-            type="button"
-            onClick={() => {
-              if (window.history.length > 1) {
-                router.back();
-              } else {
-                router.push("/");
-              }
-            }}
-            className="btn btn-secondary"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            Go back
-          </button>
 
-          <Link
-            href="/"
-            className="btn btn-primary"
-          >
-            Back to home
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
+          <ErrorContent />
+
+          <ErrorNavigation />
+
+          <ErrorFootnote />
+
         </div>
 
-        {/* FOOTNOTE */}
-        <div className="mt-16">
-          <div
-            className="
-              mx-auto mb-5
-              h-px w-12
-              bg-[var(--color-border)]
-            "
-          />
+      </div>
 
-          <p
-            className="
-              text-xs
-              tracking-wide
-              text-muted
-            "
-          >
-            AUREN — Personal Portfolio
-          </p>
-        </div>
-
-      </motion.div>
     </section>
   );
 }

@@ -1,30 +1,29 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import {
-  ArrowUpRight,
   Menu,
   MessageSquare,
   Search,
   X,
 } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
 
 /* ========================================
    CONFIGURATION
 ======================================== */
 
-const LOGO = "/Logos/AUREN.svg";
+const LOGO = "https://your-cdn.com/AUREN.svg";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/projects", label: "Projects" },
+  { href: "/experience", label: "Experience" },
   { href: "/about", label: "About" },
   { href: "/article", label: "Articles" },
 ];
@@ -34,15 +33,12 @@ const pages = [
   { href: "/contact", label: "Contact" },
 ];
 
-const iconClass = `
-  grid size-10 shrink-0
-  place-items-center
-  rounded-md
-  text-[var(--color-foreground)]
-  transition-colors
-  hover:bg-[var(--color-brand-soft)]
-  hover:text-[var(--color-brand-ink)]
+const iconButton = `
+  btn btn-ghost btn-icon
+  hover:bg-foreground
+  hover:text-background
 `;
+
 
 /* ========================================
    HELPERS
@@ -51,24 +47,79 @@ const iconClass = `
 function isActive(path, href) {
   return (
     path === href ||
-    (href !== "/" && path.startsWith(href + "/"))
+    (href !== "/" && path.startsWith(`${href}/`))
   );
 }
+
+
+/* ========================================
+   BRAND LOGO
+======================================== */
+
+function BrandLogo({ onNavigate }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  return (
+    <Link
+      href="/"
+      onClick={onNavigate}
+      aria-label="AUREN Home"
+      className="
+        inline-flex w-fit shrink-0
+        items-center
+      "
+    >
+      {logoFailed ? (
+        <span
+          className="
+            text-lg font-semibold
+            tracking-tight text-foreground
+          "
+        >
+          AUREN
+        </span>
+      ) : (
+        <Image
+          src={LOGO}
+          alt="AUREN"
+          width={160}
+          height={40}
+          priority
+          unoptimized
+          onError={() => setLogoFailed(true)}
+          className="
+            h-auto w-24
+            object-contain
+
+            sm:w-28
+            lg:w-32
+          "
+        />
+      )}
+    </Link>
+  );
+}
+
 
 /* ========================================
    NAVIGATION LINKS
 ======================================== */
 
-function MenuLinks({ path, onNavigate }) {
+function NavigationLinks({
+  path,
+  items = links,
+  mobile = false,
+  onNavigate,
+}) {
   return (
     <ul
-      className="
-        flex flex-col gap-1
-        lg:flex-row lg:items-center lg:gap-7
-        xl:gap-9
-      "
+      className={
+        mobile
+          ? "flex flex-col gap-1"
+          : "flex items-center gap-6 xl:gap-8"
+      }
     >
-      {links.map(({ href, label }) => {
+      {items.map(({ href, label }) => {
         const active = isActive(path, href);
 
         return (
@@ -78,41 +129,26 @@ function MenuLinks({ path, onNavigate }) {
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={`
-                relative
                 flex min-h-11 items-center
-                rounded-md px-4
+                text-sm transition-colors
 
-                text-sm font-medium
-                transition-colors
-
-                lg:rounded-none lg:px-0
+                ${mobile ? "rounded-sm px-3" : ""}
 
                 ${
                   active
                     ? `
-                      bg-[var(--color-brand-soft)]
-                      text-[var(--color-brand-ink)]
-                      lg:bg-transparent
+                      font-semibold text-foreground
+                      ${mobile ? "bg-surface-alt" : ""}
                     `
                     : `
-                      text-[var(--color-muted)]
-                      hover:text-[var(--color-brand-ink)]
+                      font-medium text-muted
+                      hover:text-foreground
+                      ${mobile ? "hover:bg-surface-alt" : ""}
                     `
                 }
               `}
             >
               {label}
-
-              {active && (
-                <span
-                  className="
-                    absolute inset-x-0 bottom-0
-                    hidden h-0.5
-                    bg-[var(--color-brand)]
-                    lg:block
-                  "
-                />
-              )}
             </Link>
           </li>
         );
@@ -120,6 +156,7 @@ function MenuLinks({ path, onNavigate }) {
     </ul>
   );
 }
+
 
 /* ========================================
    NAVBAR
@@ -130,6 +167,7 @@ export default function Navbar() {
 
   return <Header key={path} path={path} />;
 }
+
 
 /* ========================================
    HEADER
@@ -150,7 +188,8 @@ function Header({ path }) {
   const menuOpen = panel === "menu";
   const searchOpen = panel === "search";
 
-  /* Close outside and escape */
+
+  /* Close outside and Escape */
 
   useEffect(() => {
     if (!panel) return;
@@ -158,6 +197,7 @@ function Header({ path }) {
     function handleOutside(event) {
       if (!headerRef.current?.contains(event.target)) {
         setPanel(null);
+        setSearchError("");
       }
     }
 
@@ -168,6 +208,8 @@ function Header({ path }) {
         panel === "menu" ? menuRef : searchRef;
 
       setPanel(null);
+      setSearchError("");
+
       trigger.current?.focus();
     }
 
@@ -194,6 +236,7 @@ function Header({ path }) {
     };
   }, [panel]);
 
+
   /* Search autofocus */
 
   useEffect(() => {
@@ -201,6 +244,7 @@ function Header({ path }) {
       inputRef.current?.focus();
     }
   }, [searchOpen]);
+
 
   /* Close mobile menu on desktop */
 
@@ -217,7 +261,10 @@ function Header({ path }) {
       }
     }
 
-    desktop.addEventListener("change", handleResize);
+    desktop.addEventListener(
+      "change",
+      handleResize
+    );
 
     return () => {
       desktop.removeEventListener(
@@ -226,6 +273,7 @@ function Header({ path }) {
       );
     };
   }, []);
+
 
   /* Panel controls */
 
@@ -242,7 +290,8 @@ function Header({ path }) {
     );
   }
 
-  /* Search navigation */
+
+  /* Search pages */
 
   function searchPage(event) {
     event.preventDefault();
@@ -250,6 +299,7 @@ function Header({ path }) {
     const term = query.trim().toLowerCase();
 
     if (!term) {
+      setSearchError("Enter a page name to search.");
       inputRef.current?.focus();
       return;
     }
@@ -278,82 +328,72 @@ function Header({ path }) {
     setQuery("");
     closePanel();
 
+    if (match.href === path) {
+      searchRef.current?.focus();
+      return;
+    }
+
     router.push(match.href);
   }
+
 
   return (
     <header
       ref={headerRef}
       className="
-        fixed inset-x-0 top-0 z-50
+        sticky top-0
+        z-[var(--z-navbar)]
+        w-full
 
-        border-b
-        border-[var(--color-border)]
-
-        bg-white
+        bg-background
         font-sans
       "
     >
-      {/* ========================================
-          MAIN NAVIGATION
-      ======================================== */}
+
+      {/* Main navigation */}
 
       <div
         className="
           container-main
 
-          flex h-16
+          flex h-[var(--navbar-height)]
           items-center justify-between
-          gap-4
+          gap-3
 
-          lg:h-[76px]
+          lg:grid
+          lg:grid-cols-[1fr_auto_1fr]
         "
       >
-        {/* LOGO */}
 
-        <Link
-          href="/"
-          onClick={closePanel}
-          aria-label="AUREN Home"
-          className="shrink-0"
-        >
-          <Image
-            src={LOGO}
-            alt="AUREN"
-            width={160}
-            height={40}
-            priority
-            className="
-              h-auto w-24
-              object-contain
+        {/* Brand */}
 
-              sm:w-28
-              lg:w-32
-            "
-          />
-        </Link>
+        <BrandLogo onNavigate={closePanel} />
 
-        {/* DESKTOP MENU */}
+
+        {/* Desktop navigation */}
 
         <nav
           aria-label="Main navigation"
           className="hidden lg:block"
         >
-          <MenuLinks
+          <NavigationLinks
             path={path}
             onNavigate={closePanel}
           />
         </nav>
 
-        {/* ACTIONS */}
+
+        {/* Navigation actions */}
 
         <div
           className="
-            flex items-center
-            gap-1 sm:gap-2 lg:gap-3
+            flex items-center gap-1
+            sm:gap-2
+            lg:justify-self-end
           "
         >
-          {/* SEARCH BUTTON */}
+
+          {/* Search button */}
 
           <button
             ref={searchRef}
@@ -364,66 +404,70 @@ function Header({ path }) {
             aria-expanded={searchOpen}
             aria-controls="navbar-search"
             onClick={() => togglePanel("search")}
-            className={iconClass}
+            className={`
+              ${iconButton}
+
+              ${
+                searchOpen
+                  ? "bg-foreground text-background"
+                  : ""
+              }
+            `}
           >
             {searchOpen ? (
-              <X size={20} strokeWidth={1.75} />
+              <X
+                size={19}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             ) : (
-              <Search size={20} strokeWidth={1.75} />
+              <Search
+                size={19}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             )}
           </button>
 
-          {/* FEEDBACK BUTTON */}
+
+          {/* Contact and feedback */}
 
           <Link
             href="/contact"
-            aria-label="Feedback"
             onClick={closePanel}
-            className={iconClass}
+            aria-label="Contact and feedback"
+            aria-current={
+              isActive(path, "/contact")
+                ? "page"
+                : undefined
+            }
+            className="
+              btn btn-ghost
+
+              size-11 p-0
+
+              hover:bg-foreground
+              hover:text-background
+
+              lg:h-11
+              lg:w-auto
+              lg:bg-surface-alt
+              lg:px-4
+            "
           >
             <MessageSquare
-              size={20}
+              size={19}
               strokeWidth={1.75}
               aria-hidden="true"
             />
+
+            <span className="hidden lg:inline">
+              Contact
+            </span>
           </Link>
 
-          {/* DESKTOP DIVIDER */}
 
-          <span
-            aria-hidden="true"
-            className="
-              hidden h-6 w-px
-              bg-[var(--color-border)]
-              lg:block
-            "
-          />
-
-          {/* CONTACT BUTTON */}
-
-          <div className="hidden lg:block">
-            <Link
-              href="/contact"
-              onClick={closePanel}
-              aria-current={
-                isActive(path, "/contact")
-                  ? "page"
-                  : undefined
-              }
-              className="
-                btn btn-primary
-                whitespace-nowrap
-              "
-            >
-              Contact
-              <ArrowUpRight
-                size={16}
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-
-          {/* MOBILE MENU BUTTON */}
+          {/* Mobile menu button */}
 
           <button
             ref={menuRef}
@@ -434,149 +478,186 @@ function Header({ path }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => togglePanel("menu")}
-            className={`${iconClass} lg:hidden`}
+            className={`
+              ${iconButton}
+              lg:hidden
+
+              ${
+                menuOpen
+                  ? "bg-foreground text-background"
+                  : ""
+              }
+            `}
           >
             {menuOpen ? (
-              <X size={23} strokeWidth={1.75} />
+              <X
+                size={21}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             ) : (
-              <Menu size={23} strokeWidth={1.75} />
+              <Menu
+                size={21}
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
             )}
           </button>
+
         </div>
       </div>
 
+
       {/* ========================================
-          SEARCH PANEL
+          SEARCH POPUP
       ======================================== */}
 
       <div
         id="navbar-search"
         hidden={!searchOpen}
         className="
-          border-t
-          border-[var(--color-border)]
-          bg-white
+          pointer-events-none
+          absolute inset-x-0 top-full
         "
       >
-        <div className="container-main py-7">
-          <form
-            role="search"
-            onSubmit={searchPage}
-            className="mx-auto max-w-xl"
+        <div
+          className="
+            container-main
+            flex justify-end
+          "
+        >
+          <div
+            className="
+              pointer-events-auto
+
+              w-full max-w-[400px]
+              max-h-[calc(100dvh_-_var(--navbar-height)_-_16px)]
+
+              overflow-y-auto
+
+              rounded-lg
+              bg-surface
+              shadow-popup
+
+              p-4 sm:p-5
+            "
           >
-            <label
-              htmlFor="search-page"
-              className="eyebrow mb-4 block"
+
+            {/* Search form */}
+
+            <form
+              role="search"
+              onSubmit={searchPage}
             >
-              Search AUREN
-            </label>
-
-            {/* SEARCH INPUT */}
-
-            <div
-              className="
-                flex items-center gap-3
-
-                rounded-lg
-                border
-                border-[var(--color-border)]
-
-                px-4 py-3
-
-                transition-colors
-
-                focus-within:border-[var(--color-brand)]
-              "
-            >
-              <Search
-                size={19}
-                aria-hidden="true"
-                className="text-[var(--color-brand-ink)]"
-              />
-
-              <input
-                id="search-page"
-                ref={inputRef}
-                type="search"
-                value={query}
-                placeholder="Search a page..."
-                autoComplete="off"
-                enterKeyHint="search"
-                aria-describedby={
-                  searchError ? "search-error" : undefined
-                }
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setSearchError("");
-                }}
-                className="
-                  min-w-0 flex-1
-                  bg-transparent
-
-                  text-base
-                  outline-none
-
-                  placeholder:text-[var(--color-muted)]
-
-                  focus-visible:outline-none
-
-                  sm:text-sm
-                "
-              />
-
-              <button
-                type="submit"
-                className="
-                  text-sm font-semibold
-                  text-[var(--color-brand-ink)]
-
-                  transition-colors
-                  hover:text-[var(--color-foreground)]
-                "
+              <label
+                htmlFor="search-page"
+                className="form-label mb-3 block"
               >
-                Search
-              </button>
-            </div>
+                Search pages
+              </label>
 
-            {/* SEARCH ERROR */}
+              <div className="flex items-center gap-2">
 
-            {searchError && (
-              <p
-                id="search-error"
-                role="status"
-                className="mt-3 break-words text-sm text-muted"
-              >
-                {searchError}
-              </p>
-            )}
+                <div className="relative min-w-0 flex-1">
 
-            {/* QUICK LINKS */}
+                  <Search
+                    size={17}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                    className="
+                      pointer-events-none
+                      absolute left-3 top-1/2
+                      -translate-y-1/2
+                      text-muted
+                    "
+                  />
 
-            <div
-              className="
-                mt-5 flex flex-wrap
-                items-center gap-4
-                text-xs
-              "
-            >
-              <span className="text-muted">
-                Quick links:
-              </span>
+                  <input
+                    id="search-page"
+                    ref={inputRef}
+                    type="search"
+                    value={query}
+                    placeholder="Search a page..."
+                    autoComplete="off"
+                    enterKeyHint="search"
+                    aria-invalid={
+                      Boolean(searchError) && !query.trim()
+                    }
+                    aria-describedby={
+                      searchError
+                        ? "navbar-search-error"
+                        : undefined
+                    }
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      setSearchError("");
+                    }}
+                    className="form-input pl-10"
+                  />
 
-              {pages.map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  onClick={closePanel}
-                  className="link-hover"
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-secondary shrink-0"
                 >
-                  {label}
-                </Link>
-              ))}
+                  Search
+                </button>
+
+              </div>
+
+
+              {/* Inline error */}
+
+              {searchError && (
+                <p
+                  id="navbar-search-error"
+                  role="status"
+                  className="
+                    form-error
+                    mt-2 break-words
+                  "
+                >
+                  {searchError}
+                </p>
+              )}
+
+            </form>
+
+
+            {/* Quick links */}
+
+            <div className="mt-4">
+
+              <p className="text-sm font-medium">
+                Quick links
+              </p>
+
+              <div className="mt-1 flex flex-wrap gap-x-4">
+
+                {pages.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={closePanel}
+                    className="
+                      link-hover
+                      inline-flex min-h-11
+                      items-center
+                      text-sm
+                    "
+                  >
+                    {label}
+                  </Link>
+                ))}
+
+              </div>
             </div>
-          </form>
+
+          </div>
         </div>
       </div>
+
 
       {/* ========================================
           MOBILE NAVIGATION
@@ -585,76 +666,31 @@ function Header({ path }) {
       <nav
         id="mobile-navigation"
         aria-label="Mobile navigation"
-        className={`
-          max-h-[calc(100dvh-4rem)]
+        hidden={!menuOpen}
+        className="
+          absolute inset-x-0 top-full
+
+          max-h-[calc(100dvh_-_var(--navbar-height))]
           overflow-y-auto
 
-          border-t
-          border-[var(--color-border)]
-
-          bg-white
+          bg-surface
+          shadow-popup
 
           lg:hidden
-
-          ${menuOpen ? "block" : "hidden"}
-        `}
+        "
       >
-        <div className="container-main py-6">
+        <div className="container-main py-3">
 
-          <p className="eyebrow mb-4">
-            Navigation
-          </p>
-
-          <MenuLinks
+          <NavigationLinks
             path={path}
+            items={pages}
+            mobile
             onNavigate={closePanel}
           />
 
-          {/* MOBILE CONTACT */}
-
-          <Link
-            href="/contact"
-            onClick={closePanel}
-            aria-current={
-              isActive(path, "/contact")
-                ? "page"
-                : undefined
-            }
-            className="
-              btn btn-primary
-              mt-6 w-full
-            "
-          >
-            Contact Me
-            <ArrowUpRight
-              size={16}
-              aria-hidden="true"
-            />
-          </Link>
-
-          {/* MOBILE FOOTNOTE */}
-
-          <div
-            className="
-              mt-8 border-t
-              border-[var(--color-border)]
-              pt-5
-            "
-          >
-            <p className="text-xs font-semibold">
-              AUREN — Personal Portfolio
-            </p>
-
-            <p className="mt-2 text-xs text-muted">
-              Where Creativity Meets Technology.
-            </p>
-
-            <p className="mt-4 text-xs text-muted">
-              © {new Date().getFullYear()} AUREN.
-            </p>
-          </div>
         </div>
       </nav>
+
     </header>
   );
 }

@@ -1,9 +1,16 @@
-
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
+
+/* ========================================
+   CONFIGURATION
+======================================== */
+
+const LOGO = "https://your-cdn.com/VINS.svg";
+const VERSION = "1.0.0";
 
 const socials = [
   {
@@ -37,186 +44,204 @@ const footerLinks = [
   {
     title: "Updates",
     links: [
-      {
-        label: "Developer Message",
-        href: "/developer-message",
-      },
       { label: "Changelog", href: "/changelog" },
       { label: "Roadmap", href: "/roadmap" },
-      { label: "System Status", href: "/status" },
     ],
   },
   {
     title: "Legal",
     links: [
-      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms of Use", href: "/terms" },
+      {
+        label: "Accessibility Statement",
+        href: "/accessibility",
+      },
     ],
   },
 ];
 
-export default function Footer() {
+
+/* ========================================
+   FOOTER LOGO
+======================================== */
+
+function FooterLogo() {
+  const [failed, setFailed] = useState(false);
+
   return (
-    <footer
-      className="
-        w-full
-        border-t border-[var(--color-border)]
-        bg-white
-        text-[var(--color-foreground)]
-        font-sans
-      "
+    <Link
+      href="/"
+      aria-label="VINS Portfolio Home"
+      className="inline-flex w-fit max-w-full items-center"
     >
-      <div className="container-main pt-14 lg:pt-20">
-        <div
+      {LOGO && !failed ? (
+        <Image
+          src={LOGO}
+          alt="VINS"
+          width={160}
+          height={40}
+          unoptimized
+          onError={() => setFailed(true)}
           className="
-            grid gap-x-10 gap-y-12
-            sm:grid-cols-2
-            lg:grid-cols-[1.6fr_1fr_1fr_1fr]
-            lg:gap-12
+            h-auto w-24
+            object-contain
+
+            brightness-0 invert
+
+            sm:w-28
+            lg:w-32
+          "
+        />
+      ) : (
+        <span
+          className="
+            text-xl
+            font-semibold
+            tracking-tight
+            text-white
           "
         >
-          <div className="min-w-0">
-            <Link
-              href="/"
-              aria-label="AUREN Home"
-              className="inline-block"
-            >
-              <Image
-                src="/Logos/AUREN.svg"
-                alt="AUREN"
-                width={160}
-                height={40}
-                className="
-                  h-auto w-32
-                  object-contain
-                  lg:w-36
-                "
-              />
-            </Link>
-
-            <p
-              className="
-                mt-6 max-w-[320px]
-                text-sm leading-7
-                text-muted
-              "
-            >
-              Building meaningful digital experiences
-              through design, technology, and data.
-            </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-2">
-              {socials.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.name}
-                  className="
-                    grid size-10 shrink-0
-                    place-items-center
-                    rounded-[var(--radius-sm)]
-                    border border-[var(--color-border)]
-                    text-[var(--color-muted)]
-                    transition-colors
-                    hover:border-[var(--color-brand)]
-                    hover:bg-[var(--color-brand-soft)]
-                    hover:text-[var(--color-brand-ink)]
-                  "
-                >
-                  <Icon
-                    icon={social.icon}
-                    width={19}
-                    height={19}
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {footerLinks.map((column) => (
-            <FooterColumn
-              key={column.title}
-              title={column.title}
-              links={column.links}
-            />
-          ))}
-        </div>
-
-        <div
-          className="
-            mt-12
-            flex flex-col gap-4
-            border-t border-[var(--color-border)]
-            py-6
-            text-xs
-            text-muted
-            md:flex-row
-            md:items-center
-            md:justify-between
-            lg:mt-16
-          "
-        >
-          <p>
-            © {new Date().getFullYear()} Kevin Simorangkir.
-            All rights reserved.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className="
-                font-semibold
-                tracking-[0.12em]
-                text-[var(--color-brand-ink)]
-              "
-            >
-              AUREN.
-            </span>
-
-            <span
-              aria-hidden="true"
-              className="
-                h-3 w-px
-                bg-[var(--color-border)]
-              "
-            />
-
-            <span className="tabular-nums">
-              v5.0.0
-            </span>
-          </div>
-        </div>
-      </div>
-    </footer>
+          VINS
+        </span>
+      )}
+    </Link>
   );
 }
 
+
+/* ========================================
+   SOCIAL MEDIA
+======================================== */
+
+function SocialLinks() {
+  return (
+    <div
+      role="group"
+      aria-label="Social media links"
+      className="
+        mt-4
+        flex flex-wrap items-center gap-1
+      "
+    >
+      {socials.map((social) => (
+        <a
+          key={social.name}
+          href={social.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${social.name} (opens in a new tab)`}
+          className="
+            grid size-11
+            shrink-0 place-items-center
+
+            rounded-sm
+            text-white
+
+            motion-safe:transition-colors
+            motion-safe:duration-200
+
+            hover:bg-white
+            hover:text-black
+
+            focus-visible:outline-2
+            focus-visible:outline-offset-4
+            focus-visible:outline-white
+          "
+        >
+          <Icon
+            icon={social.icon}
+            width={21}
+            height={21}
+            aria-hidden="true"
+          />
+        </a>
+      ))}
+    </div>
+  );
+}
+
+
+/* ========================================
+   BRAND INFORMATION
+======================================== */
+
+function FooterBrand() {
+  return (
+    <div
+      className="
+        col-span-full min-w-0
+        lg:col-span-1
+      "
+    >
+      <FooterLogo />
+
+      <p
+        className="
+          mt-4 max-w-[280px]
+
+          text-sm
+          leading-relaxed
+          text-neutral-400
+        "
+      >
+        A personal portfolio exploring design,
+        technology, and data.
+      </p>
+
+      <SocialLinks />
+    </div>
+  );
+}
+
+
+/* ========================================
+   FOOTER NAVIGATION
+======================================== */
+
 function FooterColumn({ title, links }) {
   return (
-    <nav aria-label={`Footer ${title}`}>
-      <h3
+    <nav
+      aria-label={`Footer ${title}`}
+      className="min-w-0"
+    >
+      <h2
         className="
-          mb-5
-          text-sm font-semibold
-          text-[var(--color-foreground)]
+          mb-3
+
+          text-sm
+          font-semibold
+          text-white
         "
       >
         {title}
-      </h3>
+      </h2>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-1">
         {links.map(({ label, href }) => (
-          <li key={href}>
+          <li key={href} className="min-w-0">
             <Link
               href={href}
               className="
-                inline-block
+                inline-flex min-h-8
+                max-w-full items-center
+
+                break-words
                 text-sm
-                text-[var(--color-muted)]
-                transition-colors
-                hover:text-[var(--color-brand-ink)]
+                leading-relaxed
+                text-neutral-400
+
+                underline-offset-4
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                hover:text-white
+                hover:underline
+
+                focus-visible:outline-2
+                focus-visible:outline-offset-4
+                focus-visible:outline-white
               "
             >
               {label}
@@ -225,5 +250,141 @@ function FooterColumn({ title, links }) {
         ))}
       </ul>
     </nav>
+  );
+}
+
+
+/* ========================================
+   FOOTER BOTTOM
+======================================== */
+
+function FooterBottom() {
+  const year = new Date().getFullYear();
+
+  return (
+    <div
+      className="
+        mt-7
+        flex flex-col gap-2
+
+        pb-6 pt-4
+
+        md:mt-8
+        md:flex-row
+        md:items-center
+        md:justify-between
+
+        lg:mt-10
+      "
+    >
+      {/* Copyright */}
+
+      <p
+        className="
+          text-xs
+          leading-relaxed
+          text-neutral-400
+        "
+      >
+        © {year} Kevin Simorangkir.
+        All rights reserved.
+      </p>
+
+      {/* Version */}
+
+      <Link
+        href="/changelog"
+        aria-label={`View changelog for version ${VERSION}`}
+        className="
+          inline-flex min-h-11
+          w-fit shrink-0 items-center
+
+          text-xs
+          tabular-nums
+          text-neutral-400
+
+          underline-offset-4
+
+          motion-safe:transition-colors
+          motion-safe:duration-200
+
+          hover:text-white
+          hover:underline
+
+          focus-visible:outline-2
+          focus-visible:outline-offset-4
+          focus-visible:outline-white
+        "
+      >
+        Version {VERSION}
+      </Link>
+    </div>
+  );
+}
+
+
+/* ========================================
+   FOOTER
+======================================== */
+
+export default function Footer() {
+  return (
+    <footer
+      className="
+        w-full
+        bg-black
+        font-sans
+        text-white
+      "
+    >
+      <div
+        className="
+          container-main
+
+          pt-8
+          md:pt-10
+          lg:pt-12
+        "
+      >
+
+        {/* Main footer content */}
+
+        <div
+          className="
+            grid
+            grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]
+
+            gap-x-5
+            gap-y-7
+
+            sm:gap-x-8
+
+            lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))]
+            lg:gap-x-10
+          "
+        >
+
+          {/* Brand and social media */}
+
+          <FooterBrand />
+
+          {/* Navigation columns */}
+
+          {footerLinks.map((column) => (
+            <FooterColumn
+              key={column.title}
+              title={column.title}
+              links={column.links}
+            />
+          ))}
+
+        </div>
+
+        {/* Copyright and version */}
+
+        <FooterBottom />
+
+      </div>
+    </footer>
   );
 }

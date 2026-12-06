@@ -1,12 +1,20 @@
-
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, FolderOpen } from "lucide-react";
+
+import {
+  ArrowUpRight,
+  FolderOpen,
+  ImageOff,
+} from "lucide-react";
+
 import { projectsData } from "@/data/projects";
+
+/* ========================================
+   PROJECT CATEGORIES
+======================================== */
 
 const categories = [
   {
@@ -21,13 +29,460 @@ const categories = [
     )
   ).map((category) => ({
     key: category,
-    label: category === "UI/UX Design" ? "UI/UX" : category,
+    label: category === "UI/UX Design"
+      ? "UI/UX"
+      : category,
   })),
 ];
 
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+function ProjectsHeader() {
+  return (
+    <header className="mb-6 md:mb-8">
+      <h1
+        id="projects-title"
+        className="display text-foreground"
+      >
+        Projects
+      </h1>
+
+      <p
+        className="
+          mt-3 max-w-[65ch]
+          text-base leading-relaxed
+          text-muted
+        "
+      >
+        A collection of my work across design,
+        development, and data analysis.
+      </p>
+    </header>
+  );
+}
+
+
+/* ========================================
+   PROJECT FILTER
+======================================== */
+
+function ProjectFilter({
+  filter,
+  onFilter,
+  total,
+}) {
+  return (
+    <div
+      className="
+        mb-6 flex flex-wrap
+        items-center justify-between
+
+        gap-x-4 gap-y-3
+        md:mb-8
+      "
+    >
+      <div
+        role="group"
+        aria-label="Filter projects"
+        className="flex flex-wrap items-center gap-2"
+      >
+        {categories.map((category) => {
+          const active = filter === category.key;
+
+          return (
+            <button
+              key={category.key}
+              type="button"
+              onClick={() => onFilter(category.key)}
+              aria-pressed={active}
+              aria-controls="projects-results"
+              className={`
+                min-h-[44px]
+                max-w-full
+
+                rounded-sm
+                px-4 py-2
+
+                text-sm
+                font-medium
+                leading-relaxed
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                ${
+                  active
+                    ? "bg-foreground text-background"
+                    : `
+                      bg-surface-alt text-muted
+                      hover:bg-foreground
+                      hover:text-background
+                    `
+                }
+              `}
+            >
+              {category.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="
+          text-sm
+          tabular-nums
+          text-muted
+        "
+      >
+        {total} {total === 1 ? "Project" : "Projects"}
+      </p>
+    </div>
+  );
+}
+
+
+/* ========================================
+   PROJECT THUMBNAIL
+======================================== */
+
+function ProjectThumbnail({ project }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div
+      className="
+        relative
+        aspect-[16/10]
+
+        w-full
+        overflow-hidden
+
+        rounded-lg
+        bg-surface-alt
+      "
+    >
+      {project.image && !failed ? (
+        <Image
+          src={project.image}
+          alt={project.imageAlt || ""}
+          fill
+          unoptimized
+          draggable={false}
+          onError={() => setFailed(true)}
+          sizes="
+            (max-width: 767px) 100vw,
+            (max-width: 1279px) 50vw,
+            620px
+          "
+          className="
+            object-cover
+
+            motion-safe:transition-transform
+            motion-safe:duration-300
+            motion-safe:group-hover:scale-[1.025]
+          "
+        />
+      ) : (
+        <div
+          className="
+            absolute inset-0
+
+            flex flex-col
+            items-center justify-center
+            gap-2
+
+            p-4
+            text-center text-muted
+          "
+        >
+          <ImageOff
+            size={26}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+
+          <span className="text-xs">
+            Preview unavailable
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   PROJECT TECHNOLOGIES
+======================================== */
+
+function ProjectTechnologies({ technologies }) {
+  if (!technologies.length) {
+    return null;
+  }
+
+  const visible = technologies.slice(0, 4);
+  const remaining = technologies.length - visible.length;
+
+  return (
+    <ul
+      aria-label="Project technologies"
+      className="
+        mt-2
+
+        flex flex-wrap
+        items-center
+
+        gap-x-2 gap-y-1
+
+        text-xs
+        leading-relaxed
+        text-muted
+      "
+    >
+      {visible.map((tech, index) => (
+        <li
+          key={`${tech}-${index}`}
+          className="inline-flex items-center gap-2"
+        >
+          {index > 0 && (
+            <span aria-hidden="true">·</span>
+          )}
+
+          <span className="wrap-anywhere">
+            {tech}
+          </span>
+        </li>
+      ))}
+
+      {remaining > 0 && (
+        <li>
+          <span aria-hidden="true">· </span>
+          +{remaining} more
+        </li>
+      )}
+    </ul>
+  );
+}
+
+
+/* ========================================
+   PROJECT CARD
+======================================== */
+
+function ProjectCard({ project }) {
+  const technologies = Array.isArray(project.tech)
+    ? project.tech
+    : [];
+
+  const titleId = `project-title-${project.slug}`;
+
+  return (
+    <article className="min-w-0">
+      <Link
+        href={`/projects/${project.slug}`}
+        aria-labelledby={titleId}
+        className="
+          group block h-full
+          min-w-0 rounded-lg
+
+          focus-visible:outline-2
+          focus-visible:outline-offset-4
+          focus-visible:outline-foreground
+        "
+      >
+        {/* Project thumbnail */}
+
+        <ProjectThumbnail
+          key={`${project.slug}-${project.image}`}
+          project={project}
+        />
+
+        {/* Project information */}
+
+        <div className="pt-3 md:pt-4">
+
+          {/* Category and year */}
+
+          <div
+            className="
+              flex flex-wrap
+              items-center justify-between
+
+              gap-x-3 gap-y-1
+
+              text-xs
+              leading-relaxed
+              text-muted
+            "
+          >
+            {project.category && (
+              <span>{project.category}</span>
+            )}
+
+            {project.year && (
+              <span className="tabular-nums">
+                {project.year}
+              </span>
+            )}
+          </div>
+
+
+          {/* Project title and action */}
+
+          <div
+            className="
+              mt-2 flex
+              items-start justify-between
+              gap-3
+            "
+          >
+            <h2
+              id={titleId}
+              className="
+                min-w-0 flex-1
+                wrap-anywhere
+
+                text-lg
+                font-semibold
+                leading-snug
+                tracking-tight
+
+                text-foreground
+
+                underline-offset-4
+                group-hover:underline
+
+                lg:text-xl
+              "
+            >
+              {project.title}
+            </h2>
+
+            <span
+              aria-hidden="true"
+              className="
+                grid size-[40px]
+                shrink-0 place-items-center
+
+                rounded-sm
+                bg-surface-alt
+                text-foreground
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                group-hover:bg-foreground
+                group-hover:text-background
+              "
+            >
+              <ArrowUpRight
+                size={19}
+                strokeWidth={1.75}
+              />
+            </span>
+          </div>
+
+
+          {/* Project technologies */}
+
+          <ProjectTechnologies
+            technologies={technologies}
+          />
+
+        </div>
+      </Link>
+    </article>
+  );
+}
+
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+function EmptyState({ onReset, hasProjects }) {
+  return (
+    <div
+      className="
+        flex min-h-[280px]
+        flex-col items-center
+        justify-center
+
+        rounded-lg
+        bg-surface-alt
+
+        px-5 py-10
+        text-center
+      "
+    >
+      <div
+        className="
+          grid size-[56px]
+          place-items-center
+
+          rounded-lg
+          bg-background
+          text-muted
+        "
+      >
+        <FolderOpen
+          size={27}
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+      </div>
+
+      <h2
+        className="
+          mt-4
+          text-lg font-semibold
+          text-foreground
+        "
+      >
+        No projects found
+      </h2>
+
+      <p
+        className="
+          mt-2 max-w-sm
+
+          text-sm
+          leading-relaxed
+          text-muted
+        "
+      >
+        {hasProjects
+          ? "There are no projects in this category."
+          : "New projects will appear here when available."
+        }
+      </p>
+
+      {hasProjects && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="btn btn-secondary mt-5"
+        >
+          View all projects
+        </button>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   PROJECTS PAGE
+======================================== */
+
 export default function ProjectsPage() {
   const [filter, setFilter] = useState("all");
-  const reduceMotion = useReducedMotion();
 
   const filtered =
     filter === "all"
@@ -37,318 +492,66 @@ export default function ProjectsPage() {
         );
 
   return (
-    <main className="section-space bg-white font-sans text-[var(--color-foreground)]">
-      <div className="container-main">
-        <motion.header
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduceMotion ? 0 : 0.5,
-            ease: "easeOut",
-          }}
-          className="mb-10 lg:mb-14"
-        >
-          <h1 className="display">
-            Selected{" "}
-            <span className="text-[var(--color-brand-ink)]">
-              Projects.
-            </span>
-          </h1>
+    <section
+      aria-labelledby="projects-title"
+      className="
+        w-full
+        bg-background
+        font-sans
+        text-foreground
 
-          <p className="body-large mt-6 max-w-2xl">
-            A collection of digital products, interfaces,
-            and creative solutions that I have designed
-            and developed.
-          </p>
-        </motion.header>
-
-        <div
-          className="
-            mb-8 flex flex-col gap-5
-            sm:flex-row sm:items-center
-            sm:justify-between lg:mb-10
-          "
-        >
-          <div
-            role="group"
-            aria-label="Filter projects"
-            className="flex flex-wrap items-center gap-2"
-          >
-            {categories.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setFilter(item.key)}
-                aria-pressed={filter === item.key}
-                className={`
-                  rounded-[var(--radius-sm)]
-                  border px-4 py-2.5
-                  text-sm font-medium
-                  transition-colors
-                  ${
-                    filter === item.key
-                      ? `
-                        border-[var(--color-brand)]
-                        bg-[var(--color-brand)]
-                        text-[var(--color-on-brand)]
-                      `
-                      : `
-                        border-[var(--color-border)]
-                        bg-white
-                        text-[var(--color-muted)]
-                        hover:border-[var(--color-brand)]
-                        hover:text-[var(--color-brand-ink)]
-                      `
-                  }
-                `}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <span
-            aria-live="polite"
-            className="shrink-0 text-sm tabular-nums text-muted"
-          >
-            {filtered.length}{" "}
-            {filtered.length === 1 ? "Project" : "Projects"}
-          </span>
-        </div>
-
-        {filtered.length > 0 ? (
-          <div
-            className="
-              grid auto-rows-fr gap-5
-              md:grid-cols-2 lg:gap-7
-            "
-          >
-            {filtered.map((project, index) => (
-              <ProjectCard
-                key={project.slug}
-                project={project}
-                index={index}
-                reduceMotion={reduceMotion}
-              />
-            ))}
-          </div>
-        ) : (
-          <div
-            className="
-              flex min-h-[360px]
-              flex-col items-center justify-center
-              rounded-[var(--radius-lg)]
-              border border-dashed
-              border-[var(--color-border)]
-              px-6 py-16 text-center
-            "
-          >
-            <div
-              className="
-                grid size-20 place-items-center
-                rounded-[var(--radius-lg)]
-                bg-[var(--color-brand-soft)]
-                text-[var(--color-brand-ink)]
-              "
-            >
-              <FolderOpen
-                size={34}
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </div>
-
-            <h2 className="mt-6 text-xl font-semibold">
-              No projects found.
-            </h2>
-
-            <p className="body-large mt-3">
-              There are no projects in this category yet.
-            </p>
-
-            <button
-              type="button"
-              onClick={() => setFilter("all")}
-              className="btn btn-secondary mt-7"
-            >
-              View All Projects
-            </button>
-          </div>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function ProjectCard({ project, index, reduceMotion }) {
-  const technologies = Array.isArray(project.tech)
-    ? project.tech
-    : [];
-
-  return (
-    <motion.article
-      initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.4,
-        delay: reduceMotion ? 0 : Math.min(index * 0.06, 0.3),
-        ease: "easeOut",
-      }}
-      className="h-full min-w-0"
+        pt-8 pb-12
+        md:pt-10 md:pb-14
+        lg:pt-14 lg:pb-16
+      "
     >
-      <Link
-        href={`/projects/${project.slug}`}
-        className="
-          group flex h-full flex-col
-          overflow-hidden
-          rounded-[var(--radius-lg)]
-          border border-[var(--color-border)]
-          bg-white
-          transition-[border-color,box-shadow]
-          duration-300
-          hover:border-[var(--color-brand)]
-          hover:shadow-[var(--shadow-soft)]
-        "
-      >
-        <div
-          className="
-            relative aspect-[16/10]
-            w-full overflow-hidden
-            bg-[var(--color-surface-alt)]
-          "
-        >
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            sizes="
-              (min-width: 1440px) 658px,
-              (min-width: 768px) 50vw,
-              100vw
-            "
-            className="
-              object-cover
-              motion-safe:transition-transform
-              motion-safe:duration-700
-              motion-safe:group-hover:scale-105
-            "
-          />
-        </div>
+      <div className="container-main">
 
-        <div className="flex flex-1 flex-col p-6 lg:p-7">
-          <div className="flex items-center justify-between gap-4">
-            <span
-              className="
-                text-[11px] font-semibold
-                uppercase tracking-[0.12em]
-                text-[var(--color-brand-ink)]
-              "
-            >
-              {project.category}
-            </span>
+        {/* Page header */}
 
-            {project.year && (
-              <span className="shrink-0 text-xs tabular-nums text-muted">
-                {project.year}
-              </span>
-            )}
-          </div>
+        <ProjectsHeader />
 
-          <h2
-            className="
-              mt-3 text-2xl font-semibold
-              leading-snug tracking-[-0.035em]
-              text-[var(--color-foreground)]
-              transition-colors
-              group-hover:text-[var(--color-brand-ink)]
-              lg:text-3xl
-            "
-          >
-            {project.title}
-          </h2>
 
-          {technologies.length > 0 && (
-            <ul
-              aria-label={`${project.title} technologies`}
-              className="mt-5 flex flex-wrap items-center gap-2"
-            >
-              {technologies.slice(0, 4).map((tech) => (
-                <li
-                  key={tech}
-                  className="
-                    rounded-[var(--radius-sm)]
-                    bg-[var(--color-surface-alt)]
-                    px-3 py-1.5
-                    text-xs font-medium
-                    text-[var(--color-muted)]
-                    transition-colors
-                    group-hover:bg-[var(--color-brand-soft)]
-                    group-hover:text-[var(--color-brand-ink)]
-                  "
-                >
-                  {tech}
-                </li>
-              ))}
+        {/* Category filters */}
 
-              {technologies.length > 4 && (
-                <li
-                  className="
-                    rounded-[var(--radius-sm)]
-                    bg-[var(--color-surface-alt)]
-                    px-3 py-1.5
-                    text-xs font-medium text-muted
-                  "
-                >
-                  +{technologies.length - 4}
-                </li>
-              )}
-            </ul>
-          )}
+        <ProjectFilter
+          filter={filter}
+          onFilter={setFilter}
+          total={filtered.length}
+        />
 
-          <div className="mt-auto pt-6">
+
+        {/* Project gallery */}
+
+        <div id="projects-results">
+          {filtered.length > 0 ? (
             <div
               className="
-                flex items-center justify-between gap-4
-                border-t border-[var(--color-border)]
-                pt-4
+                projects-grid
+                grid grid-cols-1
+
+                gap-x-6 gap-y-8
+
+                md:grid-cols-2
+                lg:gap-y-10
               "
             >
-              <span
-                className="
-                  text-sm font-semibold
-                  text-[var(--color-brand-ink)]
-                "
-              >
-                View Project
-              </span>
-
-              <div
-                className="
-                  grid size-10 shrink-0
-                  place-items-center
-                  rounded-[var(--radius-sm)]
-                  bg-[var(--color-surface-alt)]
-                  text-[var(--color-brand-ink)]
-                  transition-colors
-                  group-hover:bg-[var(--color-brand)]
-                  group-hover:text-[var(--color-on-brand)]
-                "
-              >
-                <ArrowUpRight
-                  size={20}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                  className="
-                    motion-safe:transition-transform
-                    motion-safe:group-hover:translate-x-0.5
-                    motion-safe:group-hover:-translate-y-0.5
-                  "
+              {filtered.map((project) => (
+                <ProjectCard
+                  key={project.slug}
+                  project={project}
                 />
-              </div>
+              ))}
             </div>
-          </div>
+          ) : (
+            <EmptyState
+              hasProjects={projectsData.length > 0}
+              onReset={() => setFilter("all")}
+            />
+          )}
         </div>
-      </Link>
-    </motion.article>
+
+      </div>
+    </section>
   );
 }

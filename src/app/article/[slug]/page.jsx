@@ -1,24 +1,748 @@
-
 "use client";
 
-import { use } from "react";
+import { use, useId, useState } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+
 import {
-  Calendar,
+  CalendarDays,
   ArrowLeft,
   ArrowUpRight,
   Clock,
   BookOpen,
-  User,
-  Hash,
+  UserRound,
+  ImageOff,
 } from "lucide-react";
+
 import { articles as allArticles } from "@/data/articles";
+
+/* ========================================
+   CONFIGURATION
+======================================== */
+
+const WORDS_PER_MINUTE = 200;
+const RELATED_ARTICLES_LIMIT = 3;
+
+
+/* ========================================
+   READING TIME
+======================================== */
+
+function getReadingTime(content) {
+  const words = String(content ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return Math.max(
+    1,
+    Math.ceil(words.length / WORDS_PER_MINUTE)
+  );
+}
+
+
+/* ========================================
+   BACK NAVIGATION
+======================================== */
+
+function BackNavigation() {
+  return (
+    <Link
+      href="/article"
+      className="
+        mb-5
+        inline-flex min-h-[44px]
+        items-center gap-2
+
+        text-sm
+        font-medium
+        text-muted
+
+        underline-offset-4
+
+        hover:text-foreground
+        hover:underline
+
+        md:mb-7
+      "
+    >
+      <ArrowLeft
+        size={17}
+        strokeWidth={1.75}
+        aria-hidden="true"
+        className="shrink-0"
+      />
+
+      Back to articles
+    </Link>
+  );
+}
+
+
+/* ========================================
+   ARTICLE IMAGE
+======================================== */
+
+function ArticleImage({
+  article,
+  cover = false,
+}) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div
+      className={`
+        relative w-full
+        overflow-hidden
+
+        rounded-lg
+        bg-surface-alt
+        text-muted
+
+        ${
+          cover
+            ? "aspect-video"
+            : "aspect-[16/10]"
+        }
+      `}
+    >
+      {article.image && !failed ? (
+        <Image
+          src={article.image}
+          alt={article.imageAlt || ""}
+          fill
+          unoptimized
+          draggable={false}
+          loading={cover ? "eager" : "lazy"}
+          onError={() => setFailed(true)}
+          sizes={
+            cover
+              ? "(min-width: 1280px) 1216px, 100vw"
+              : `
+                (min-width: 1280px) 400px,
+                (min-width: 1024px) 33vw,
+                (min-width: 768px) 50vw,
+                100vw
+              `
+          }
+          className={`
+            object-cover
+
+            ${
+              !cover
+                ? `
+                  motion-safe:transition-transform
+                  motion-safe:duration-300
+                  motion-safe:group-hover:scale-[1.025]
+                `
+                : ""
+            }
+          `}
+        />
+      ) : (
+        <div
+          className="
+            absolute inset-0
+
+            flex flex-col
+            items-center justify-center
+            gap-2
+
+            p-4
+            text-center
+          "
+        >
+          <ImageOff
+            size={28}
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+
+          <span className="text-xs">
+            Preview unavailable
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   ARTICLE METADATA
+======================================== */
+
+function ArticleMetadata({
+  article,
+  readingTime,
+}) {
+  const metadata = [
+    {
+      icon: UserRound,
+      value: article.author || "Kevin Simorangkir",
+    },
+    {
+      icon: CalendarDays,
+      value: article.date,
+    },
+    {
+      icon: Clock,
+      value: `${readingTime} min read`,
+    },
+  ].filter((item) => item.value);
+
+  return (
+    <ul
+      aria-label="Article information"
+      className="
+        mt-5
+
+        flex flex-wrap
+        items-center
+
+        gap-x-5 gap-y-3
+
+        text-sm
+        leading-relaxed
+        text-muted
+
+        md:mt-6
+      "
+    >
+      {metadata.map(({ icon: Icon, value }, index) => (
+        <li
+          key={index}
+          className="
+            inline-flex
+            max-w-full
+            items-center gap-2
+          "
+        >
+          <Icon
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+
+          <span className="wrap-anywhere">
+            {value}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+/* ========================================
+   ARTICLE HEADER
+======================================== */
+
+function ArticleHeader({
+  article,
+  readingTime,
+}) {
+  return (
+    <header>
+
+      {/* Category */}
+
+      {article.category && (
+        <p
+          className="
+            mb-3
+            text-sm
+            font-medium
+            text-muted
+          "
+        >
+          {article.category}
+        </p>
+      )}
+
+
+      {/* Article title */}
+
+      <h1
+        id="article-title"
+        className="
+          wrap-anywhere
+
+          text-[1.75rem]
+          font-semibold
+          leading-tight
+          tracking-tight
+
+          text-foreground
+
+          md:text-[2rem]
+          lg:text-[2.5rem]
+        "
+      >
+        {article.title}
+      </h1>
+
+
+      {/* Article description */}
+
+      {article.desc && (
+        <p
+          className="
+            mt-4
+            max-w-[80ch]
+
+            text-base
+            leading-[1.8]
+            text-muted
+          "
+        >
+          {article.desc}
+        </p>
+      )}
+
+
+      {/* Article information */}
+
+      <ArticleMetadata
+        article={article}
+        readingTime={readingTime}
+      />
+
+    </header>
+  );
+}
+
+
+/* ========================================
+   ARTICLE COVER
+======================================== */
+
+function ArticleCover({ article }) {
+  return (
+    <div
+      className="
+        mt-7
+
+        md:mt-9
+        lg:mt-10
+      "
+    >
+      <ArticleImage
+        key={article.image}
+        article={article}
+        cover
+      />
+    </div>
+  );
+}
+
+
+/* ========================================
+   ARTICLE CONTENT
+======================================== */
+
+function ArticleContent({ content }) {
+  const paragraphs = String(content ?? "")
+    .trim()
+    .split(/\n\s*\n/)
+    .filter(Boolean);
+
+  return (
+    <div
+      className="
+        article-reading-content
+
+        mx-auto
+        mt-8
+
+        w-full min-w-0
+        max-w-[75ch]
+
+        text-left
+        text-base
+        leading-[1.9]
+        text-foreground
+
+        md:mt-10
+        md:text-[1.0625rem]
+
+        lg:mt-12
+      "
+    >
+      {paragraphs.map((paragraph, index) => (
+        <p
+          key={index}
+          className="
+            mb-5
+
+            whitespace-pre-line
+            wrap-anywhere
+
+            last:mb-0
+
+            md:mb-6
+          "
+        >
+          {paragraph}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+
+/* ========================================
+   RELATED ARTICLE METADATA
+======================================== */
+
+function RelatedArticleMetadata({ article }) {
+  return (
+    <div
+      className="
+        flex flex-wrap
+        items-center
+
+        gap-x-2 gap-y-1
+
+        text-xs
+        leading-relaxed
+        text-muted
+      "
+    >
+      {article.category && (
+        <span>
+          {article.category}
+        </span>
+      )}
+
+      {article.category && article.date && (
+        <span aria-hidden="true">
+          ·
+        </span>
+      )}
+
+      {article.date && (
+        <span className="tabular-nums">
+          {article.date}
+        </span>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   RELATED ARTICLE CARD
+======================================== */
+
+function RelatedArticleCard({ article }) {
+  const titleId = useId();
+
+  return (
+    <article className="min-w-0">
+      <Link
+        href={`/article/${article.slug}`}
+        aria-labelledby={titleId}
+        className="
+          group block
+          h-full min-w-0
+
+          rounded-lg
+
+          focus-visible:outline-2
+          focus-visible:outline-offset-4
+          focus-visible:outline-foreground
+        "
+      >
+
+        {/* Article thumbnail */}
+
+        <ArticleImage
+          key={article.image}
+          article={article}
+        />
+
+
+        {/* Article information */}
+
+        <div className="pt-3 md:pt-4">
+
+          <RelatedArticleMetadata
+            article={article}
+          />
+
+
+          {/* Article title */}
+
+          <div
+            className="
+              mt-2
+              flex items-start
+              justify-between gap-3
+            "
+          >
+            <h3
+              id={titleId}
+              className="
+                min-w-0 flex-1
+                wrap-anywhere
+
+                text-lg
+                font-semibold
+                leading-snug
+                tracking-tight
+
+                text-foreground
+
+                underline-offset-4
+                group-hover:underline
+
+                lg:text-xl
+              "
+            >
+              {article.title}
+            </h3>
+
+            <span
+              aria-hidden="true"
+              className="
+                grid size-[40px]
+                shrink-0
+                place-items-center
+
+                rounded-sm
+                bg-surface-alt
+                text-foreground
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                group-hover:bg-foreground
+                group-hover:text-background
+              "
+            >
+              <ArrowUpRight
+                size={19}
+                strokeWidth={1.75}
+              />
+            </span>
+          </div>
+
+
+          {/* Article description */}
+
+          {article.desc && (
+            <p
+              className="
+                article-description
+
+                mt-2
+                line-clamp-3
+
+                text-sm
+                leading-relaxed
+                text-muted
+              "
+            >
+              {article.desc}
+            </p>
+          )}
+
+        </div>
+
+      </Link>
+    </article>
+  );
+}
+
+
+/* ========================================
+   RELATED ARTICLES
+======================================== */
+
+function RelatedArticles({ articles }) {
+  if (!articles.length) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-labelledby="related-articles-title"
+      className="
+        mt-12
+
+        md:mt-14
+        lg:mt-16
+      "
+    >
+
+      {/* Section heading */}
+
+      <div
+        className="
+          mb-5
+
+          flex flex-wrap
+          items-center
+          justify-between gap-3
+
+          md:mb-6
+        "
+      >
+        <h2
+          id="related-articles-title"
+          className="heading-lg"
+        >
+          Related Articles
+        </h2>
+
+        <Link
+          href="/article"
+          aria-label="View all articles"
+          className="
+            inline-flex min-h-[44px]
+            items-center gap-2
+
+            text-sm
+            font-medium
+            text-foreground
+
+            underline-offset-4
+            hover:underline
+          "
+        >
+          View all
+
+          <ArrowUpRight
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+        </Link>
+      </div>
+
+
+      {/* Related article gallery */}
+
+      <div
+        className="
+          articles-grid
+
+          grid grid-cols-1
+
+          gap-x-6 gap-y-8
+
+          md:grid-cols-2
+          lg:grid-cols-3
+        "
+      >
+        {articles.map((article) => (
+          <RelatedArticleCard
+            key={article.slug}
+            article={article}
+          />
+        ))}
+      </div>
+
+    </section>
+  );
+}
+
+
+/* ========================================
+   ARTICLE NOT FOUND
+======================================== */
+
+function ArticleNotFound() {
+  return (
+    <section
+      aria-labelledby="article-not-found-title"
+      className="
+        flex min-h-[65svh]
+        w-full
+
+        items-center justify-center
+
+        bg-background
+        font-sans
+        text-foreground
+
+        py-12
+      "
+    >
+      <div className="container-main">
+
+        <div className="mx-auto max-w-md text-center">
+
+          <div
+            className="
+              mx-auto
+              grid size-[64px]
+              place-items-center
+
+              rounded-lg
+              bg-surface-alt
+              text-muted
+            "
+          >
+            <BookOpen
+              size={30}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </div>
+
+          <h1
+            id="article-not-found-title"
+            className="heading-lg mt-5"
+          >
+            Article not found
+          </h1>
+
+          <p
+            className="
+              mt-3
+
+              text-sm
+              leading-relaxed
+              text-muted
+            "
+          >
+            The article you are looking for may
+            have been removed or is currently
+            unavailable.
+          </p>
+
+          <Link
+            href="/article"
+            className="btn btn-secondary mt-6"
+          >
+            <ArrowLeft
+              size={17}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+
+            Back to articles
+          </Link>
+
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+
+/* ========================================
+   ARTICLE DETAIL PAGE
+======================================== */
 
 export default function ArticleDetail({ params }) {
   const { slug } = use(params);
-  const reduceMotion = useReducedMotion();
 
   const article = allArticles.find(
     (item) => item.slug === slug
@@ -28,18 +752,15 @@ export default function ArticleDetail({ params }) {
     return <ArticleNotFound />;
   }
 
+
+  /* Article content */
+
   const content = String(article.content ?? "");
 
-  const wordCount = content
-    .replace(/<[^>]*>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  const readingTime = getReadingTime(content);
 
-  const readingTime = Math.max(
-    1,
-    Math.ceil(wordCount / 200)
-  );
+
+  /* Related articles */
 
   const relatedArticles = allArticles
     .filter((item) => item.slug !== slug)
@@ -48,484 +769,54 @@ export default function ArticleDetail({ params }) {
         Number(b.category === article.category) -
         Number(a.category === article.category)
     )
-    .slice(0, 3);
+    .slice(0, RELATED_ARTICLES_LIMIT);
+
 
   return (
-    <main
+    <div
       className="
-        section-space
-        bg-white font-sans
-        text-[var(--color-foreground)]
+        w-full
+
+        bg-background
+        font-sans
+        text-foreground
+
+        pt-8 pb-12
+
+        md:pt-10 md:pb-14
+        lg:pt-14 lg:pb-16
       "
     >
       <div className="container-main">
-        <article className="mx-auto w-full max-w-[1120px]">
-          <Link
-            href="/article"
-            className="
-              group mb-10
-              inline-flex min-h-11
-              items-center gap-2
-              text-sm font-medium
-              text-[var(--color-muted)]
-              transition-colors
-              hover:text-[var(--color-brand-ink)]
-              lg:mb-12
-            "
-          >
-            <ArrowLeft
-              size={17}
-              strokeWidth={1.7}
-              aria-hidden="true"
-              className="
-                motion-safe:transition-transform
-                motion-safe:group-hover:-translate-x-1
-              "
-            />
 
-            Back to Articles
-          </Link>
+        {/* Back navigation */}
 
-          <motion.header
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 16 }
-            }
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.5,
-              ease: "easeOut",
-            }}
-          >
-            <span
-              className="
-                text-xs font-semibold
-                uppercase tracking-[0.14em]
-                text-[var(--color-brand-ink)]
-              "
-            >
-              {article.category}
-            </span>
+        <BackNavigation />
 
-            <h1
-              className="
-                mt-5
-                text-[clamp(2.5rem,5vw,4.5rem)]
-                font-semibold
-                leading-[1.12]
-                tracking-[-0.05em]
-                text-[var(--color-foreground)]
-              "
-            >
-              {article.title}
-            </h1>
 
-            {article.desc && (
-              <p
-                className="
-                  body-large mt-6
-                  w-full text-justify
-                  md:text-lg
-                "
-              >
-                {article.desc}
-              </p>
-            )}
+        {/* Main article */}
 
-            <div
-              className="
-                mt-7 flex flex-wrap
-                items-center gap-x-6 gap-y-3
-                text-sm
-                text-[var(--color-muted)]
-              "
-            >
-              <span className="inline-flex items-center gap-2">
-                <Calendar
-                  size={17}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
+        <article aria-labelledby="article-title">
 
-                {article.date}
-              </span>
+          <ArticleHeader
+            article={article}
+            readingTime={readingTime}
+          />
 
-              <span className="inline-flex items-center gap-2">
-                <Clock
-                  size={17}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
+          <ArticleCover article={article} />
 
-                {readingTime} min read
-              </span>
+          <ArticleContent content={content} />
 
-              <span className="inline-flex items-center gap-2">
-                <User
-                  size={17}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-
-                Kevin Simorangkir
-              </span>
-
-              <span className="inline-flex items-center gap-2">
-                <Hash
-                  size={17}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-
-                {article.category}
-              </span>
-            </div>
-          </motion.header>
-
-          <motion.div
-            initial={
-              reduceMotion
-                ? false
-                : { opacity: 0, y: 20 }
-            }
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.6,
-              delay: reduceMotion ? 0 : 0.1,
-              ease: "easeOut",
-            }}
-            className="
-              relative mt-10
-              aspect-video w-full
-              overflow-hidden
-              rounded-[var(--radius-lg)]
-              bg-[var(--color-surface-alt)]
-              lg:mt-12
-            "
-          >
-            <Image
-              src={article.image}
-              alt={article.title}
-              fill
-              priority
-              sizes="(min-width: 1280px) 1120px, 100vw"
-              className="object-cover"
-            />
-          </motion.div>
-
-          <div
-            className="
-              mt-10 w-full
-              text-justify
-              text-base
-              leading-[1.9]
-              text-[var(--color-foreground)]
-              md:text-lg
-              md:leading-[1.95]
-              lg:mt-14
-            "
-            style={{
-              textJustify: "inter-word",
-              hyphens: "auto",
-              overflowWrap: "break-word",
-            }}
-          >
-            {content
-              .trim()
-              .split(/\n\s*\n/)
-              .filter(Boolean)
-              .map((paragraph, index) => (
-                <p
-                  key={index}
-                  className="
-                    mb-7
-                    whitespace-pre-line
-                    text-justify
-                    last:mb-0
-                  "
-                >
-                  {paragraph}
-                </p>
-              ))}
-          </div>
         </article>
 
-        {relatedArticles.length > 0 && (
-          <section
-            aria-labelledby="related-title"
-            className="
-              mx-auto mt-20
-              w-full max-w-[1120px]
-              border-t border-[var(--color-border)]
-              pt-12
-              lg:mt-24 lg:pt-14
-            "
-          >
-            <div
-              className="
-                mb-8 flex flex-wrap
-                items-end justify-between
-                gap-5
-              "
-            >
-              <div>
-                <h2
-                  id="related-title"
-                  className="heading-lg"
-                >
-                  Related{" "}
-                  <span className="text-[var(--color-brand-ink)]">
-                    Articles.
-                  </span>
-                </h2>
 
-                <p className="body-large mt-3">
-                  Explore more thoughts and insights.
-                </p>
-              </div>
+        {/* Related articles */}
 
-              <Link
-                href="/article"
-                className="
-                  group inline-flex
-                  items-center gap-2
-                  text-sm font-semibold
-                  text-[var(--color-brand-ink)]
-                  transition-colors
-                  hover:text-[var(--color-foreground)]
-                "
-              >
-                View All Articles
+        <RelatedArticles
+          articles={relatedArticles}
+        />
 
-                <ArrowUpRight
-                  size={17}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                  className="
-                    motion-safe:transition-transform
-                    motion-safe:group-hover:translate-x-0.5
-                    motion-safe:group-hover:-translate-y-0.5
-                  "
-                />
-              </Link>
-            </div>
-
-            <div
-              className="
-                grid auto-rows-fr gap-5
-                sm:grid-cols-2
-                lg:grid-cols-3 lg:gap-6
-              "
-            >
-              {relatedArticles.map((item, index) => (
-                <RelatedArticleCard
-                  key={item.slug}
-                  article={item}
-                  index={index}
-                  reduceMotion={reduceMotion}
-                />
-              ))}
-            </div>
-          </section>
-        )}
       </div>
-    </main>
-  );
-}
-
-function RelatedArticleCard({
-  article,
-  index,
-  reduceMotion,
-}) {
-  return (
-    <motion.article
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, y: 12 }
-      }
-      whileInView={{
-        opacity: 1,
-        y: 0,
-      }}
-      viewport={{
-        once: true,
-        amount: 0.15,
-      }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.4,
-        delay: reduceMotion ? 0 : index * 0.06,
-        ease: "easeOut",
-      }}
-      className="h-full min-w-0"
-    >
-      <Link
-        href={`/article/${article.slug}`}
-        className="
-          group flex h-full
-          flex-col overflow-hidden
-
-          rounded-[var(--radius-lg)]
-          border border-[var(--color-border)]
-          bg-white
-
-          transition-[border-color,box-shadow]
-          duration-300
-
-          hover:border-[var(--color-brand)]
-          hover:shadow-[var(--shadow-soft)]
-        "
-      >
-        <div
-          className="
-            relative aspect-[16/10]
-            overflow-hidden
-            bg-[var(--color-surface-alt)]
-          "
-        >
-          <Image
-            src={article.image}
-            alt={article.title}
-            fill
-            sizes="
-              (min-width: 1280px) 360px,
-              (min-width: 1024px) 33vw,
-              (min-width: 640px) 50vw,
-              100vw
-            "
-            className="
-              object-cover
-              motion-safe:transition-transform
-              motion-safe:duration-500
-              motion-safe:group-hover:scale-105
-            "
-          />
-        </div>
-
-        <div className="flex flex-1 flex-col p-6">
-          <span
-            className="
-              text-[11px] font-semibold
-              uppercase tracking-[0.1em]
-              text-[var(--color-brand-ink)]
-            "
-          >
-            {article.category}
-          </span>
-
-          <h3
-            className="
-              mt-3 line-clamp-2
-              text-xl font-semibold
-              leading-snug tracking-tight
-              text-[var(--color-foreground)]
-              transition-colors
-              group-hover:text-[var(--color-brand-ink)]
-            "
-          >
-            {article.title}
-          </h3>
-
-          <p
-            className="
-              mt-4 line-clamp-3
-              text-sm leading-7
-              text-justify
-              text-muted
-            "
-          >
-            {article.desc}
-          </p>
-
-          <div className="mt-auto pt-6">
-            <div
-              className="
-                flex items-center
-                justify-between gap-3
-                border-t border-[var(--color-border)]
-                pt-4
-              "
-            >
-              <span className="inline-flex items-center gap-2 text-xs text-muted">
-                <Calendar
-                  size={14}
-                  strokeWidth={1.7}
-                  aria-hidden="true"
-                />
-
-                {article.date}
-              </span>
-
-              <ArrowUpRight
-                size={19}
-                strokeWidth={1.7}
-                aria-hidden="true"
-                className="
-                  shrink-0
-                  text-[var(--color-brand-ink)]
-                  motion-safe:transition-transform
-                  motion-safe:group-hover:translate-x-0.5
-                  motion-safe:group-hover:-translate-y-0.5
-                "
-              />
-            </div>
-          </div>
-        </div>
-      </Link>
-    </motion.article>
-  );
-}
-
-function ArticleNotFound() {
-  return (
-    <main
-      className="
-        flex min-h-[70svh]
-        items-center justify-center
-        bg-white px-6
-      "
-    >
-      <div className="max-w-md text-center">
-        <div
-          className="
-            mx-auto grid size-20
-            place-items-center
-            rounded-[var(--radius-lg)]
-            bg-[var(--color-brand-soft)]
-            text-[var(--color-brand-ink)]
-          "
-        >
-          <BookOpen
-            size={36}
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
-        </div>
-
-        <h1 className="heading-lg mt-7">
-          Article Not Found.
-        </h1>
-
-        <p className="body-large mt-4">
-          The article you are looking for may have been
-          removed or is currently unavailable.
-        </p>
-
-        <Link
-          href="/article"
-          className="btn btn-primary mt-7"
-        >
-          <ArrowLeft
-            size={17}
-            strokeWidth={1.7}
-            aria-hidden="true"
-          />
-
-          Back to Articles
-        </Link>
-      </div>
-    </main>
+    </div>
   );
 }

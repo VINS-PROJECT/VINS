@@ -1,230 +1,854 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Briefcase, Users, Calendar, MapPin, Code, Trophy } from "lucide-react";
+import { useState } from "react";
+import Image from "next/image";
 
-export default function ExperiencePage() {
-  const professional = [
-    {
-      role: "Creative Media",
-      company: "PT Yayasan Media Selaras Cendekiawan",
-      period: "January 2025 — August 2025",
-      location: "Jawa Barat, Indonesia",
-      tech: ["Figma", "Photoshop", "Canva", "Social Media"],
-      desc: "Designed the company's social media feed and stories using three themes aligned with the brand color palette, created logos for six departments each with a distinct color, collaborated with the partnership team to develop a customized partner guide, and designed OBS displays, certificates, and posters according to the project management team's requirements.",
-    },
-    {
-      role: "IT Project Manager",
-      company: "PT Yayasan Media Selaras Cendekiawan",
-      period: "August 2024 — October 2024",
-      location: "Jawa Barat, Indonesia",
-      tech: ["Scrum", "Leadership", "Task Control", "Notion"],
-      desc: "Oversaw a team of three divisions UI/UX, Front End, and Back End ensuring structured progress toward completing the website project by mid-October, managed and allocated the project budget effectively, conducted biweekly evaluations targeting 5%–7% progress per assignment, and submitted weekly reports to superiors detailing workflow, budget usage, progress, and performance percentages.",
-    },
-    {
-      role: "BGESS MBB",
-      company: "Telkom Witel Regional Lampung",
-      period: "July 2024 — August 2024",
-      location: "Lampung, Indonesia",
-      tech: ["Figma", "UI Design", "Data Analysis", "SQL", "PHP", "Waterfall"],
-      desc: "Performed customer data analysis for Indibiz installations in Lampung Province from January 2023 to June 2024 using SQL and PHP, developed the ‘Kedaton Connect’ website dashboard for Indibiz data analysis following the waterfall method, gained in depth knowledge of Telkom Indonesia’s corporate structure, and studied the servers, networks, and infrastructure at Telkom Indonesia Regional Lampung along with their functions and tasks.",
-    },
-    {
-      role: "Web Developer",
-      company: "Baparekraf Digital Talent x Dicoding",
-      period: "February 2024 — July 2024",
-      location: "Bandung, Indonesia",
-      tech: ["PHP", "Bootstrap", "Waterfall"],
-      desc: "Learned website development from both Front End and Back End perspectives and developed an agricultural themed website named ‘Harvesty’ using PHP and the CSS Bootstrap framework to address agricultural sector issues, implemented a structured workflow with the Waterfall method from UI design to Back End programming, achieved 100% completion by mid June with weekly progress of 4%–7%, and collaborated closely with the development team, demonstrating leadership, communication skills, and a focus on shared team goals.",
-    },
-  ];
+import {
+  CalendarDays,
+  MapPin,
+  BriefcaseBusiness,
+  FolderOpen,
+} from "lucide-react";
 
-  const organizational = [
+import {
+  professional,
+  organizational,
+  experienceStats,
+} from "@/data/experiences";
+
+
+/* ========================================
+   EXPERIENCE CATEGORIES
+======================================== */
+
+const categories = [
+  {
+    key: "professional",
+    label: "Professional",
+  },
+  {
+    key: "organizational",
+    label: "Organizational",
+  },
+];
+
+
+/* ========================================
+   COMPANY LOGO
+======================================== */
+
+function CompanyLogo({ experience }) {
+  const [failed, setFailed] = useState(false);
+
+  const {
+    company,
+    logo,
+    current,
+  } = experience;
+
+  const initials = company
+    .replace(/^PT\.?\s+/i, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
+
+  return (
+    <div
+      className={`
+        grid size-[56px]
+        shrink-0 place-items-center
+
+        rounded-lg border
+
+        md:size-[64px]
+        lg:size-[72px]
+
+        ${
+          current
+            ? "border-brand bg-brand-soft"
+            : "border-border bg-background"
+        }
+      `}
+    >
+      {logo && !failed ? (
+        <Image
+          src={logo}
+          alt=""
+          width={48}
+          height={48}
+          unoptimized
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="
+            size-[36px]
+            object-contain
+
+            md:size-[40px]
+            lg:size-[44px]
+          "
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="
+            text-sm
+            font-semibold
+            tracking-tight
+
+            text-foreground
+
+            md:text-base
+          "
+        >
+          {initials}
+        </span>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   PAGE HEADER
+======================================== */
+
+function ExperienceHeader() {
+  return (
+    <header className="mb-7 md:mb-9">
+      <h1
+        id="experience-page-title"
+        className="display text-foreground"
+      >
+        Experience
+      </h1>
+
+      <p
+        className="
+          mt-3
+          max-w-[65ch]
+
+          text-base
+          leading-relaxed
+          text-muted
+        "
+      >
+        My professional journey, technical
+        experience, and organizational involvement
+        across design and technology.
+      </p>
+    </header>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE STATISTICS
+======================================== */
+
+function ExperienceStatistics() {
+  const statistics = [
     {
-      role: "Class Manager",
-      organization: "Digistar Class Telkom Indonesia",
-      period: "August 2024 — November 2024",
-      location: "Hybrid",
-      achievements: ["Served as the manager of Telkom Indonesia's Digistar Class for Soft and Hard Skills, acting as a liaison between mentees and the Digistar Telkom team, conducted assessments of tasks assigned by the team, evaluated mentees’ progress throughout the learning process, and provided guidance to ensure mentees stayed on track and achieved their learning objectives."],
+      value: experienceStats.professional,
+      label: "Professional & Training",
     },
     {
-      role: "Human Resources Development",
-      organization: "Duta Potensi Pemuda Indonesia",
-      period: "April 2024 — December 2024",
-      location: "Hybrid",
-      achievements: ["Designed, developed, and implemented programs aligned with the organization’s goals, vision, and mission, including creating the Indonesian Youth Potential Ambassadors 2024 program, developing training to help ambassadors realize and enhance their individual potential, fostering networking and collaboration, and ensuring compliance with organizational policies to achieve unified objectives."],
+      value: experienceStats.organizational,
+      label: "Organizational",
     },
     {
-      role: "Event Division",
-      organization: "Lampung Leadership Forum",
-      period: "October 2023 — December 2023",
-      location: "Lampung",
-      achievements: ["Prepared the event flow for LLF 2024, coordinating audience, speakers, and performers for each session, assisted in organizing audience registration including materials and lists, ensured that event concepts, themes, and logistics were executed smoothly, and coordinated with all divisions to align with the event division’s plans."],
-    },
-    {
-      role: "Head of Public Relations",
-      organization: "PMK ITERA Easter Celebration",
-      period: "March 2023 — May 2023",
-      location: "Lampung",
-      achievements: ["Ensured and established an efficient communication flow for event preparation and implementation, effectively identified and directed communication to target audiences, built and maintained strong internal and external relationships, and ensured that audiences, speakers, and performers followed the planned event concept."],
-    },
-    {
-      role: "Competition Division Member",
-      organization: "Swarnafest ITERA 2022",
-      period: "August 2022 — December 2022",
-      location: "Lampung",
-      achievements: ["Determined criteria and scoring mechanisms for each competition, prepared timelines, implementation techniques, promotional materials, and publications targeting schools in Lampung, developed the Swarnafest ITERA 2022 competition information system with a well-structured concept, and ensured the jury team could attend according to the scheduled events."],
-    },
-    {
-      role: "Back End Developer",
-      organization: "PPLK ITERA 2022",
-      period: "June 2022 — August 2022",
-      location: "Lampung",
-      achievements: ["Designed and developed data handling and back-end interactions for the PPLK ITERA 2022 website, collaborated with the Front End team to integrate interfaces, ensured security and performance of the back-end systems, and managed database interactions to store and retrieve data for each interface."],
+      value: experienceStats.current,
+      label: "Current Position",
     },
   ];
 
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-[var(--background)] text-[var(--foreground)]">
+    <dl
+      className="
+        experience-stats
 
-      <div className="max-w-6xl mx-auto px-6">
+        mb-8
+        grid grid-cols-1
+        gap-3
 
-        {/* HEADER */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-20"
+        sm:grid-cols-3
+
+        md:mb-10
+        md:gap-4
+      "
+    >
+      {statistics.map((item) => (
+        <div
+          key={item.label}
+          className="
+            flex min-w-0
+            flex-col gap-2
+
+            rounded-lg
+            bg-surface-alt
+
+            p-4
+            md:p-5
+          "
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-[var(--foreground)] tracking-tight">
-            Professional Experience
-          </h1>
-          <p className="opacity-60 mt-4 max-w-xl mx-auto text-sm leading-relaxed">
-            A structured overview of professional and organizational experience.
-          </p>
-        </motion.div>
+          <dd
+            className="
+              order-1
 
-        {/* ================================ */}
-        {/* CORPORATE GRID — PROFESSIONAL */}
-        {/* ================================ */}
-        <section className="mb-24">
-          <h2 className="text-xl font-semibold text-[var(--accent)] mb-8 flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-[var(--accent)]" />
-            Professional Journey
-          </h2>
+              text-2xl
+              font-semibold
+              tracking-tight
+              tabular-nums
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {professional.map((exp, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="
-                  p-6 rounded-xl border border-[var(--border)]
-                  bg-[var(--card)] hover:border-[var(--accent)]/40 
-                  transition-colors
-                "
-              >
-                <h3 className="text-lg font-semibold text-[var(--foreground)] mb-1">
-                  {exp.role}
-                </h3>
+              text-foreground
 
-                <p className="text-sm opacity-70 font-medium">{exp.company}</p>
+              md:text-[1.75rem]
+            "
+          >
+            {item.value}
+          </dd>
 
-                <div className="flex items-center gap-2 text-xs opacity-60 mt-2">
-                  <Calendar className="w-4 h-4 text-[var(--accent)]" />
-                  {exp.period}
-                </div>
+          <dt
+            className="
+              order-2
 
-                <div className="flex items-center gap-2 text-xs opacity-60 mt-1 mb-3">
-                  <MapPin className="w-4 h-4 text-[var(--accent)]" />
-                  {exp.location}
-                </div>
+              text-xs
+              leading-relaxed
+              text-muted
 
-                <p className="text-sm opacity-70 leading-relaxed mb-4">{exp.desc}</p>
+              md:text-sm
+            "
+          >
+            {item.label}
+          </dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
-                <div className="flex flex-wrap gap-2">
-                  {exp.tech.map((t, idx) => (
-                    <span
-                      key={idx}
-                      className="px-2 py-1 rounded-md text-[10px] border border-[var(--border)] text-[var(--foreground)]/70"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </section>
 
-        {/* ================================ */}
-        {/* ORGANIZATIONAL GRID */}
-        {/* ================================ */}
-        <section>
-          <h2 className="text-xl font-semibold text-[var(--accent)] mb-8 flex items-center gap-2">
-            <Users className="w-5 h-5 text-[var(--accent)]" />
-            Organizational Experience
-          </h2>
+/* ========================================
+   EXPERIENCE FILTER
+======================================== */
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {organizational.map((exp, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="
-                  p-6 rounded-xl border border-[var(--border)]
-                  bg-[var(--card)] hover:border-[var(--accent)]/40
-                  transition-colors
-                "
-              >
-                <h3 className="text-lg font-semibold mb-1">
-                  {exp.role}
-                </h3>
+function ExperienceFilter({
+  category,
+  onChange,
+  total,
+}) {
+  return (
+    <div
+      className="
+        mb-7
+        flex flex-wrap
+        items-center justify-between
 
-                <p className="text-sm opacity-70 font-medium">
-                  {exp.organization}
-                </p>
+        gap-x-4 gap-y-3
 
-                <div className="flex items-center gap-2 text-xs opacity-60 mt-2">
-                  <Calendar className="w-4 h-4 text-[var(--accent)]" />
-                  {exp.period}
-                </div>
+        md:mb-9
+      "
+    >
+      <div
+        role="group"
+        aria-label="Filter experience"
+        className="
+          flex flex-wrap
+          items-center gap-2
+        "
+      >
+        {categories.map((item) => {
+          const active = category === item.key;
 
-                <div className="flex items-center gap-2 text-xs opacity-60 mt-1 mb-3">
-                  <MapPin className="w-4 h-4 text-[var(--accent)]" />
-                  {exp.location}
-                </div>
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => onChange(item.key)}
+              aria-pressed={active}
+              aria-controls="experience-results"
+              className={`
+                min-h-[44px]
+                max-w-full
 
-                <ul className="text-sm opacity-70 leading-relaxed list-disc ml-4 space-y-1">
-                  {exp.achievements.map((a, idx) => (
-                    <li key={idx}>{a}</li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-        </section>
+                rounded-sm
+                px-4 py-2
 
-        {/* SUMMARY */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          className="text-center mt-24"
+                text-sm
+                font-medium
+                leading-relaxed
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                ${
+                  active
+                    ? `
+                      bg-foreground
+                      text-background
+                    `
+                    : `
+                      bg-surface-alt
+                      text-muted
+
+                      hover:bg-foreground
+                      hover:text-background
+                    `
+                }
+              `}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="
+          text-sm
+          tabular-nums
+          text-muted
+        "
+      >
+        {total}{" "}
+        {total === 1
+          ? "Experience"
+          : "Experiences"}
+      </p>
+    </div>
+  );
+}
+
+
+/* ========================================
+   CURRENT EMPLOYMENT
+======================================== */
+
+function CurrentEmployment() {
+  return (
+    <span
+      className="
+        inline-flex
+        max-w-full
+        items-center gap-1.5
+
+        rounded-sm
+        bg-brand-soft
+
+        px-2.5 py-1
+
+        text-xs
+        font-medium
+        leading-relaxed
+        text-brand-ink
+      "
+    >
+      <span
+        aria-hidden="true"
+        className="
+          size-[6px]
+          shrink-0
+          rounded-full
+          bg-success
+        "
+      />
+
+      Currently working
+    </span>
+  );
+}
+
+
+/* ========================================
+   EMPLOYMENT TYPE
+======================================== */
+
+function EmploymentType({ type }) {
+  if (!type) return null;
+
+  return (
+    <span
+      className="
+        inline-flex
+        max-w-full
+        items-center gap-1.5
+
+        rounded-sm
+        bg-surface-alt
+
+        px-2.5 py-1
+
+        text-xs
+        font-medium
+        leading-relaxed
+        text-muted
+      "
+    >
+      {type}
+    </span>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE METADATA
+======================================== */
+
+function ExperienceMetadata({
+  period,
+  location,
+}) {
+  return (
+    <div
+      className="
+        mt-3
+        flex flex-wrap
+        items-center
+
+        gap-x-5 gap-y-2
+
+        text-xs
+        leading-relaxed
+        text-muted
+
+        md:text-sm
+      "
+    >
+      {period && (
+        <span
+          className="
+            inline-flex
+            max-w-full
+            items-center gap-2
+          "
         >
-          <Trophy className="w-10 h-10 text-[var(--accent)] mx-auto mb-4" />
-          <h3 className="text-xl font-semibold">Built With Consistent Growth</h3>
-          <p className="opacity-60 max-w-lg mx-auto text-sm mt-2">
-            A collective set of professional and leadership experiences that shape a strong and reliable foundation.
-          </p>
-        </motion.div>
+          <CalendarDays
+            size={15}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+
+          <span className="wrap-anywhere">
+            {period}
+          </span>
+        </span>
+      )}
+
+      {location && (
+        <span
+          className="
+            inline-flex
+            max-w-full
+            items-center gap-2
+          "
+        >
+          <MapPin
+            size={15}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="shrink-0"
+          />
+
+          <span className="wrap-anywhere">
+            {location}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE DESCRIPTION
+======================================== */
+
+function ExperienceDescription({ description }) {
+  const items = Array.isArray(description)
+    ? description.filter(Boolean)
+    : description
+      ? [description]
+      : [];
+
+  if (!items.length) return null;
+
+  return (
+    <ul
+      className="
+        mt-4
+        list-disc
+        space-y-2
+        pl-5
+
+        text-sm
+        leading-[1.8]
+        text-muted
+
+        marker:text-foreground
+
+        md:text-base
+      "
+    >
+      {items.map((item, index) => (
+        <li
+          key={`${index}-${item}`}
+          className="wrap-anywhere"
+        >
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE SKILLS
+======================================== */
+
+function ExperienceSkills({ skills }) {
+  if (!Array.isArray(skills) || !skills.length) {
+    return null;
+  }
+
+  return (
+    <ul
+      aria-label="Relevant skills"
+      className="
+        mt-4
+        flex flex-wrap
+        items-center gap-2
+      "
+    >
+      {skills.map((skill, index) => (
+        <li
+          key={`${skill}-${index}`}
+          className="
+            max-w-full
+            wrap-anywhere
+
+            rounded-sm
+            bg-surface-alt
+
+            px-3 py-1.5
+
+            text-xs
+            font-medium
+            leading-relaxed
+            text-muted
+          "
+        >
+          {skill}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE ITEM
+======================================== */
+
+function ExperienceItem({ experience }) {
+  const {
+    title,
+    company,
+    period,
+    location,
+    employmentType,
+    current,
+    desc,
+    skills,
+  } = experience;
+
+  return (
+    <li
+      className="
+        experience-entry
+
+        grid min-w-0
+        grid-cols-[56px_minmax(0,1fr)]
+
+        items-start
+        gap-4
+
+        md:grid-cols-[64px_minmax(0,1fr)]
+        md:gap-5
+
+        lg:grid-cols-[72px_minmax(0,1fr)]
+        lg:gap-6
+      "
+    >
+      {/* Company logo */}
+
+      <CompanyLogo
+        key={`${experience.id}-${experience.logo}`}
+        experience={experience}
+      />
+
+
+      {/* Experience information */}
+
+      <div className="min-w-0">
+
+        {/* Job title and status */}
+
+        <div
+          className="
+            flex flex-wrap
+            items-center
+
+            gap-x-3 gap-y-2
+          "
+        >
+          <h3
+            className="
+              min-w-0
+              wrap-anywhere
+
+              text-lg
+              font-semibold
+              leading-snug
+              tracking-tight
+
+              text-foreground
+
+              lg:text-xl
+            "
+          >
+            {title}
+          </h3>
+
+          {current && <CurrentEmployment />}
+        </div>
+
+
+        {/* Company name */}
+
+        <p
+          className="
+            mt-1
+            wrap-anywhere
+
+            text-sm
+            font-medium
+            leading-relaxed
+
+            text-foreground
+
+            md:text-base
+          "
+        >
+          {company}
+        </p>
+
+
+        {/* Employment type */}
+
+        {employmentType && (
+          <div className="mt-2">
+            <EmploymentType type={employmentType} />
+          </div>
+        )}
+
+
+        {/* Period and location */}
+
+        <ExperienceMetadata
+          period={period}
+          location={location}
+        />
+
+
+        {/* Responsibilities */}
+
+        <ExperienceDescription
+          description={desc}
+        />
+
+
+        {/* Skills */}
+
+        <ExperienceSkills
+          skills={skills}
+        />
 
       </div>
-    </main>
+    </li>
+  );
+}
+
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+function EmptyState() {
+  return (
+    <div
+      className="
+        flex min-h-[240px]
+        flex-col
+        items-center justify-center
+
+        rounded-lg
+        bg-surface-alt
+
+        px-5 py-10
+        text-center
+      "
+    >
+      <FolderOpen
+        size={32}
+        strokeWidth={1.5}
+        aria-hidden="true"
+        className="text-muted"
+      />
+
+      <h3
+        className="
+          mt-4
+          text-lg
+          font-semibold
+          text-foreground
+        "
+      >
+        No experience available
+      </h3>
+
+      <p
+        className="
+          mt-2
+          max-w-sm
+
+          text-sm
+          leading-relaxed
+          text-muted
+        "
+      >
+        New experiences will appear here
+        when available.
+      </p>
+    </div>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE TIMELINE
+======================================== */
+
+function ExperienceTimeline({
+  experiences,
+  category,
+}) {
+  const title =
+    category === "professional"
+      ? "Professional Experience"
+      : "Organizational Experience";
+
+  return (
+    <section
+      id="experience-results"
+      aria-labelledby="experience-results-title"
+      className="min-w-0"
+    >
+      <h2
+        id="experience-results-title"
+        className="heading-lg mb-6 md:mb-8"
+      >
+        {title}
+      </h2>
+
+      {experiences.length > 0 ? (
+        <ol
+          className="
+            experience-timeline
+
+            flex flex-col
+            gap-8
+
+            md:gap-10
+            lg:gap-12
+          "
+        >
+          {experiences.map((experience) => (
+            <ExperienceItem
+              key={experience.id}
+              experience={experience}
+            />
+          ))}
+        </ol>
+      ) : (
+        <EmptyState />
+      )}
+    </section>
+  );
+}
+
+
+/* ========================================
+   EXPERIENCE PAGE
+======================================== */
+
+export default function ExperiencePage() {
+  const [category, setCategory] =
+    useState("professional");
+
+  const experiences =
+    category === "professional"
+      ? professional
+      : organizational;
+
+  return (
+    <section
+      id="experience"
+      aria-labelledby="experience-page-title"
+      className="
+        w-full
+        bg-background
+        font-sans
+        text-foreground
+
+        pt-8 pb-12
+
+        md:pt-10 md:pb-14
+        lg:pt-14 lg:pb-16
+      "
+    >
+      <div className="container-main">
+
+        {/* Page header */}
+
+        <ExperienceHeader />
+
+        {/* Experience statistics */}
+
+        <ExperienceStatistics />
+
+        {/* Category filter */}
+
+        <ExperienceFilter
+          category={category}
+          onChange={setCategory}
+          total={experiences.length}
+        />
+
+        {/* Experience timeline */}
+
+        <ExperienceTimeline
+          experiences={experiences}
+          category={category}
+        />
+
+      </div>
+    </section>
   );
 }
