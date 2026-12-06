@@ -1,12 +1,20 @@
 {
-  "name": "maganghub",
-  "version": "0.1.0",
+  "name": "vins-portfolio",
+  "version": "1.0.0",
   "private": true,
+  "description": "VINS Portfolio 2027",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "security:audit": "npm audit",
+    "security:production": "npm audit --omit=dev",
+    "check": "npm run lint && npm run security:audit && npm run build"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",
@@ -37,8 +45,7 @@
     "use-debounce": "^10.1.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "eslint": "^9",
-    "eslint-config-next": "15.5.6"
+    "eslint-config-next": "^16.5.0"
   }
 }
