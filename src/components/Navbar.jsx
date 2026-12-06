@@ -15,10 +15,11 @@ import {
 
 
 /* ========================================
-   CONFIGURATION
+   VINS PORTFOLIO 2027
+   NAVBAR CONFIGURATION
 ======================================== */
 
-const LOGO = "https://your-cdn.com/AUREN.svg";
+const LOGO = "/icons/VINS-Gold.svg";
 
 const links = [
   { href: "/", label: "Home" },
@@ -35,6 +36,7 @@ const pages = [
 
 const iconButton = `
   btn btn-ghost btn-icon
+
   hover:bg-foreground
   hover:text-background
 `;
@@ -63,7 +65,7 @@ function BrandLogo({ onNavigate }) {
     <Link
       href="/"
       onClick={onNavigate}
-      aria-label="AUREN Home"
+      aria-label="VINS Home"
       className="
         inline-flex w-fit shrink-0
         items-center
@@ -72,21 +74,27 @@ function BrandLogo({ onNavigate }) {
       {logoFailed ? (
         <span
           className="
-            text-lg font-semibold
-            tracking-tight text-foreground
+            text-lg
+            font-semibold
+            tracking-tight
+            text-foreground
           "
         >
-          AUREN
+          VINS
         </span>
       ) : (
         <Image
           src={LOGO}
-          alt="AUREN"
+          alt="VINS"
           width={160}
           height={40}
+
           priority
           unoptimized
+          draggable={false}
+
           onError={() => setLogoFailed(true)}
+
           className="
             h-auto w-24
             object-contain
@@ -127,23 +135,49 @@ function NavigationLinks({
             <Link
               href={href}
               onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={`
-                flex min-h-11 items-center
-                text-sm transition-colors
 
-                ${mobile ? "rounded-sm px-3" : ""}
+              aria-current={
+                active ? "page" : undefined
+              }
+
+              className={`
+                flex min-h-11
+                items-center
+
+                text-sm
+
+                motion-safe:transition-colors
+                motion-safe:duration-200
+
+                ${
+                  mobile
+                    ? "rounded-sm px-3"
+                    : ""
+                }
 
                 ${
                   active
                     ? `
-                      font-semibold text-foreground
-                      ${mobile ? "bg-surface-alt" : ""}
+                      font-semibold
+                      text-foreground
+
+                      ${
+                        mobile
+                          ? "bg-surface-alt"
+                          : ""
+                      }
                     `
                     : `
-                      font-medium text-muted
+                      font-medium
+                      text-muted
+
                       hover:text-foreground
-                      ${mobile ? "hover:bg-surface-alt" : ""}
+
+                      ${
+                        mobile
+                          ? "hover:bg-surface-alt"
+                          : ""
+                      }
                     `
                 }
               `}
@@ -165,7 +199,12 @@ function NavigationLinks({
 export default function Navbar() {
   const path = usePathname() || "/";
 
-  return <Header key={path} path={path} />;
+  return (
+    <Header
+      key={path}
+      path={path}
+    />
+  );
 }
 
 
@@ -189,13 +228,17 @@ function Header({ path }) {
   const searchOpen = panel === "search";
 
 
-  /* Close outside and Escape */
+  /* ========================================
+     CLOSE OUTSIDE AND ESCAPE
+  ======================================== */
 
   useEffect(() => {
     if (!panel) return;
 
     function handleOutside(event) {
-      if (!headerRef.current?.contains(event.target)) {
+      if (
+        !headerRef.current?.contains(event.target)
+      ) {
         setPanel(null);
         setSearchError("");
       }
@@ -205,7 +248,9 @@ function Header({ path }) {
       if (event.key !== "Escape") return;
 
       const trigger =
-        panel === "menu" ? menuRef : searchRef;
+        panel === "menu"
+          ? menuRef
+          : searchRef;
 
       setPanel(null);
       setSearchError("");
@@ -237,7 +282,9 @@ function Header({ path }) {
   }, [panel]);
 
 
-  /* Search autofocus */
+  /* ========================================
+     SEARCH AUTOFOCUS
+  ======================================== */
 
   useEffect(() => {
     if (searchOpen) {
@@ -246,7 +293,9 @@ function Header({ path }) {
   }, [searchOpen]);
 
 
-  /* Close mobile menu on desktop */
+  /* ========================================
+     CLOSE MOBILE MENU ON DESKTOP
+  ======================================== */
 
   useEffect(() => {
     const desktop = window.matchMedia(
@@ -256,7 +305,9 @@ function Header({ path }) {
     function handleResize(event) {
       if (event.matches) {
         setPanel((current) =>
-          current === "menu" ? null : current
+          current === "menu"
+            ? null
+            : current
         );
       }
     }
@@ -275,7 +326,9 @@ function Header({ path }) {
   }, []);
 
 
-  /* Panel controls */
+  /* ========================================
+     PANEL CONTROLS
+  ======================================== */
 
   function closePanel() {
     setPanel(null);
@@ -286,12 +339,16 @@ function Header({ path }) {
     setSearchError("");
 
     setPanel((current) =>
-      current === name ? null : name
+      current === name
+        ? null
+        : name
     );
   }
 
 
-  /* Search pages */
+  /* ========================================
+     SEARCH PAGES
+  ======================================== */
 
   function searchPage(event) {
     event.preventDefault();
@@ -299,8 +356,12 @@ function Header({ path }) {
     const term = query.trim().toLowerCase();
 
     if (!term) {
-      setSearchError("Enter a page name to search.");
+      setSearchError(
+        "Enter a page name to search."
+      );
+
       inputRef.current?.focus();
+
       return;
     }
 
@@ -322,6 +383,7 @@ function Header({ path }) {
       );
 
       inputRef.current?.focus();
+
       return;
     }
 
@@ -337,11 +399,17 @@ function Header({ path }) {
   }
 
 
+  /* ========================================
+     HEADER LAYOUT
+  ======================================== */
+
   return (
     <header
       ref={headerRef}
+
       className="
         sticky top-0
+
         z-[var(--z-navbar)]
         w-full
 
@@ -357,7 +425,9 @@ function Header({ path }) {
           container-main
 
           flex h-[var(--navbar-height)]
-          items-center justify-between
+
+          items-center
+          justify-between
           gap-3
 
           lg:grid
@@ -365,16 +435,22 @@ function Header({ path }) {
         "
       >
 
-        {/* Brand */}
+        {/* Brand logo */}
 
-        <BrandLogo onNavigate={closePanel} />
+        <BrandLogo
+          onNavigate={closePanel}
+        />
 
 
         {/* Desktop navigation */}
 
         <nav
           aria-label="Main navigation"
-          className="hidden lg:block"
+
+          className="
+            hidden
+            lg:block
+          "
         >
           <NavigationLinks
             path={path}
@@ -387,8 +463,11 @@ function Header({ path }) {
 
         <div
           className="
-            flex items-center gap-1
+            flex
+            items-center gap-1
+
             sm:gap-2
+
             lg:justify-self-end
           "
         >
@@ -398,12 +477,20 @@ function Header({ path }) {
           <button
             ref={searchRef}
             type="button"
+
             aria-label={
-              searchOpen ? "Close search" : "Open search"
+              searchOpen
+                ? "Close search"
+                : "Open search"
             }
+
             aria-expanded={searchOpen}
             aria-controls="navbar-search"
-            onClick={() => togglePanel("search")}
+
+            onClick={() =>
+              togglePanel("search")
+            }
+
             className={`
               ${iconButton}
 
@@ -434,13 +521,17 @@ function Header({ path }) {
 
           <Link
             href="/contact"
+
             onClick={closePanel}
+
             aria-label="Contact and feedback"
+
             aria-current={
               isActive(path, "/contact")
                 ? "page"
                 : undefined
             }
+
             className="
               btn btn-ghost
 
@@ -459,6 +550,7 @@ function Header({ path }) {
               size={19}
               strokeWidth={1.75}
               aria-hidden="true"
+              className="shrink-0"
             />
 
             <span className="hidden lg:inline">
@@ -472,14 +564,23 @@ function Header({ path }) {
           <button
             ref={menuRef}
             type="button"
+
             aria-label={
-              menuOpen ? "Close menu" : "Open menu"
+              menuOpen
+                ? "Close menu"
+                : "Open menu"
             }
+
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
-            onClick={() => togglePanel("menu")}
+
+            onClick={() =>
+              togglePanel("menu")
+            }
+
             className={`
               ${iconButton}
+
               lg:hidden
 
               ${
@@ -505,6 +606,7 @@ function Header({ path }) {
           </button>
 
         </div>
+
       </div>
 
 
@@ -515,14 +617,18 @@ function Header({ path }) {
       <div
         id="navbar-search"
         hidden={!searchOpen}
+
         className="
           pointer-events-none
-          absolute inset-x-0 top-full
+
+          absolute inset-x-0
+          top-full
         "
       >
         <div
           className="
             container-main
+
             flex justify-end
           "
         >
@@ -531,11 +637,13 @@ function Header({ path }) {
               pointer-events-auto
 
               w-full max-w-[400px]
+
               max-h-[calc(100dvh_-_var(--navbar-height)_-_16px)]
 
               overflow-y-auto
 
               rounded-lg
+
               bg-surface
               shadow-popup
 
@@ -549,57 +657,87 @@ function Header({ path }) {
               role="search"
               onSubmit={searchPage}
             >
+
               <label
                 htmlFor="search-page"
-                className="form-label mb-3 block"
+
+                className="
+                  form-label
+                  mb-3 block
+                "
               >
                 Search pages
               </label>
 
+
               <div className="flex items-center gap-2">
 
-                <div className="relative min-w-0 flex-1">
+                <div
+                  className="
+                    relative
+                    min-w-0 flex-1
+                  "
+                >
 
                   <Search
                     size={17}
                     strokeWidth={1.75}
                     aria-hidden="true"
+
                     className="
                       pointer-events-none
+
                       absolute left-3 top-1/2
+
                       -translate-y-1/2
                       text-muted
                     "
                   />
 
+
                   <input
                     id="search-page"
                     ref={inputRef}
+
                     type="search"
                     value={query}
+
                     placeholder="Search a page..."
+
                     autoComplete="off"
                     enterKeyHint="search"
+
                     aria-invalid={
-                      Boolean(searchError) && !query.trim()
+                      Boolean(searchError)
                     }
+
                     aria-describedby={
                       searchError
                         ? "navbar-search-error"
                         : undefined
                     }
+
                     onChange={(event) => {
                       setQuery(event.target.value);
                       setSearchError("");
                     }}
-                    className="form-input pl-10"
+
+                    className="
+                      form-input
+                      pl-10
+                    "
                   />
 
                 </div>
 
+
                 <button
                   type="submit"
-                  className="btn btn-secondary shrink-0"
+
+                  className="
+                    btn btn-secondary
+                    shrink-0
+                  "
                 >
                   Search
                 </button>
@@ -613,9 +751,10 @@ function Header({ path }) {
                 <p
                   id="navbar-search-error"
                   role="status"
+
                   className="
                     form-error
-                    mt-2 break-words
+                    mt-2 wrap-anywhere
                   "
                 >
                   {searchError}
@@ -629,21 +768,38 @@ function Header({ path }) {
 
             <div className="mt-4">
 
-              <p className="text-sm font-medium">
+              <p
+                className="
+                  text-sm
+                  font-medium
+                  text-foreground
+                "
+              >
                 Quick links
               </p>
 
-              <div className="mt-1 flex flex-wrap gap-x-4">
 
+              <div
+                className="
+                  mt-1
+
+                  flex flex-wrap
+                  gap-x-4
+                "
+              >
                 {pages.map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
+
                     onClick={closePanel}
+
                     className="
                       link-hover
+
                       inline-flex min-h-11
                       items-center
+
                       text-sm
                     "
                   >
@@ -652,6 +808,7 @@ function Header({ path }) {
                 ))}
 
               </div>
+
             </div>
 
           </div>
@@ -665,10 +822,14 @@ function Header({ path }) {
 
       <nav
         id="mobile-navigation"
+
         aria-label="Mobile navigation"
+
         hidden={!menuOpen}
+
         className="
-          absolute inset-x-0 top-full
+          absolute inset-x-0
+          top-full
 
           max-h-[calc(100dvh_-_var(--navbar-height))]
           overflow-y-auto

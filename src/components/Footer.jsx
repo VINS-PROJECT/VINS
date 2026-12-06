@@ -5,11 +5,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
 
+
 /* ========================================
-   CONFIGURATION
+   VINS PORTFOLIO 2027
+   FOOTER CONFIGURATION
 ======================================== */
 
-const LOGO = "https://your-cdn.com/VINS.svg";
+const LOGO = "/icons/VINS-White.svg";
 const VERSION = "1.0.0";
 
 const socials = [
@@ -26,33 +28,45 @@ const socials = [
   {
     name: "Instagram",
     icon: "mdi:instagram",
-    url: "https://www.instagram.com/kvinsimorangkir/",
+    url: "https://www.instagram.com/kevsrk_/",
   },
 ];
 
 const footerLinks = [
   {
     title: "Navigation",
+
     links: [
       { label: "Home", href: "/" },
       { label: "Projects", href: "/projects" },
+      { label: "Experience", href: "/experience" },
       { label: "About", href: "/about" },
       { label: "Articles", href: "/article" },
       { label: "Contact", href: "/contact" },
     ],
   },
+
   {
     title: "Updates",
+
     links: [
       { label: "Changelog", href: "/changelog" },
       { label: "Roadmap", href: "/roadmap" },
     ],
   },
+
   {
     title: "Legal",
+
     links: [
-      { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Terms of Use", href: "/terms" },
+      {
+        label: "Privacy Policy",
+        href: "/privacy-policy",
+      },
+      {
+        label: "Terms of Use",
+        href: "/terms",
+      },
       {
         label: "Accessibility Statement",
         href: "/accessibility",
@@ -73,21 +87,33 @@ function FooterLogo() {
     <Link
       href="/"
       aria-label="VINS Portfolio Home"
-      className="inline-flex w-fit max-w-full items-center"
+
+      className="
+        inline-flex
+        w-fit max-w-full
+        items-center
+
+        focus-visible:outline-2
+        focus-visible:outline-offset-4
+        focus-visible:outline-white
+      "
     >
-      {LOGO && !failed ? (
+      {!failed ? (
         <Image
           src={LOGO}
           alt="VINS"
+
           width={160}
           height={40}
+
           unoptimized
+          draggable={false}
+
           onError={() => setFailed(true)}
+
           className="
             h-auto w-24
             object-contain
-
-            brightness-0 invert
 
             sm:w-28
             lg:w-32
@@ -119,21 +145,28 @@ function SocialLinks() {
     <div
       role="group"
       aria-label="Social media links"
+
       className="
         mt-4
-        flex flex-wrap items-center gap-1
+
+        flex flex-wrap
+        items-center gap-1
       "
     >
       {socials.map((social) => (
         <a
           key={social.name}
           href={social.url}
+
           target="_blank"
           rel="noopener noreferrer"
+
           aria-label={`${social.name} (opens in a new tab)`}
+
           className="
             grid size-11
-            shrink-0 place-items-center
+            shrink-0
+            place-items-center
 
             rounded-sm
             text-white
@@ -170,7 +203,9 @@ function FooterBrand() {
   return (
     <div
       className="
-        col-span-full min-w-0
+        col-span-full
+        min-w-0
+
         lg:col-span-1
       "
     >
@@ -178,7 +213,8 @@ function FooterBrand() {
 
       <p
         className="
-          mt-4 max-w-[280px]
+          mt-4
+          max-w-[280px]
 
           text-sm
           leading-relaxed
@@ -218,15 +254,23 @@ function FooterColumn({ title, links }) {
       </h2>
 
       <ul className="flex flex-col gap-1">
+
         {links.map(({ label, href }) => (
-          <li key={href} className="min-w-0">
+          <li
+            key={href}
+            className="min-w-0"
+          >
             <Link
               href={href}
-              className="
-                inline-flex min-h-8
-                max-w-full items-center
 
-                break-words
+              className="
+                inline-flex
+                min-h-8
+                max-w-full
+                items-center
+
+                wrap-anywhere
+
                 text-sm
                 leading-relaxed
                 text-neutral-400
@@ -248,6 +292,7 @@ function FooterColumn({ title, links }) {
             </Link>
           </li>
         ))}
+
       </ul>
     </nav>
   );
@@ -265,7 +310,9 @@ function FooterBottom() {
     <div
       className="
         mt-7
-        flex flex-col gap-2
+
+        flex flex-col
+        gap-2
 
         pb-6 pt-4
 
@@ -277,6 +324,7 @@ function FooterBottom() {
         lg:mt-10
       "
     >
+
       {/* Copyright */}
 
       <p
@@ -290,14 +338,19 @@ function FooterBottom() {
         All rights reserved.
       </p>
 
+
       {/* Version */}
 
       <Link
         href="/changelog"
+
         aria-label={`View changelog for version ${VERSION}`}
+
         className="
-          inline-flex min-h-11
-          w-fit shrink-0 items-center
+          inline-flex
+          min-h-11
+          w-fit shrink-0
+          items-center
 
           text-xs
           tabular-nums
@@ -318,6 +371,7 @@ function FooterBottom() {
       >
         Version {VERSION}
       </Link>
+
     </div>
   );
 }
@@ -332,6 +386,7 @@ export default function Footer() {
     <footer
       className="
         w-full
+
         bg-black
         font-sans
         text-white
@@ -352,6 +407,7 @@ export default function Footer() {
         <div
           className="
             grid
+
             grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]
 
             gap-x-5
@@ -368,6 +424,7 @@ export default function Footer() {
 
           <FooterBrand />
 
+
           {/* Navigation columns */}
 
           {footerLinks.map((column) => (
@@ -379,6 +436,7 @@ export default function Footer() {
           ))}
 
         </div>
+
 
         {/* Copyright and version */}
 
