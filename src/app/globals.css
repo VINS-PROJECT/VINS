@@ -2186,3 +2186,57 @@ html[data-a11y-spacing] .not-found-code {
 html[data-a11y-motion] .not-found-page * {
   transition: none !important;
 }
+
+/* ========================================
+   MAINTENANCE POPUP
+======================================== */
+
+.maintenance-popup::backdrop {
+  background: rgb(0 0 0 / 55%);
+  backdrop-filter: blur(4px);
+}
+
+.maintenance-popup[open] {
+  animation: maintenance-enter 200ms ease-out;
+}
+
+html:has(.maintenance-popup[open]) {
+  overflow: hidden;
+}
+
+@keyframes maintenance-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+.maintenance-popup button:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+html[data-a11y-motion="true"] .maintenance-popup {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maintenance-popup {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .maintenance-popup {
+    display: none !important;
+  }
+}
