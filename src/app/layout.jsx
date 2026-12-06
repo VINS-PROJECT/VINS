@@ -7,6 +7,7 @@ import {
 } from "@/context/AccessibilityContext";
 import ClientLayoutWrapper from "@/components/ClientLayoutWrapper";
 import PageTransition from "@/components/PageTransition";
+import MaintenancePopup from "@/components/utilities/MaintenancePopup";
 import FloatingUtilities from "@/components/utilities/FloatingUtilities";
 
 /* ========================================
@@ -155,6 +156,8 @@ export default function RootLayout({ children }) {
             </main>
 
           </ClientLayoutWrapper>
+
+          <MaintenancePopup />
 
           <FloatingUtilities />
 
