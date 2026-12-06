@@ -45,6 +45,8 @@ const CURRENT_RELEASE = {
         "Introduced a dedicated professional and organizational Experience page.",
         "Added education, expertise, and achievements sections to the About page.",
         "Added category filters and expandable certification results.",
+        "Added network-level rate limiting through Netlify.",
+        "Configured HTTP security headers and a Content Security Policy.",
       ],
     },
 
@@ -60,6 +62,9 @@ const CURRENT_RELEASE = {
         "Standardized typography, spacing, colors, and component styling.",
         "Aligned page content with a consistent global container.",
         "Centralized professional and organizational experience data.",
+        "Improved software dependency security and compatibility.",
+        "Improved PDF rendering dependency management.",
+        "Improved hosting and domain account security.",
       ],
     },
 
@@ -84,6 +89,18 @@ const CURRENT_RELEASE = {
         "Removed excessive borders, shadows, and gradients.",
         "Removed redundant calls to action.",
         "Reduced nonessential animations and visual effects.",
+        "Removed the unused Nodemailer dependency.",
+        "Removed known vulnerable dependency versions identified during the security audit.",
+      ],
+    },
+
+    {
+      type: "Security",
+
+      changes: [
+        "Resolved all five vulnerabilities identified in the initial npm audit.",
+        "Achieved zero reported vulnerabilities across production and development dependencies.",
+        "Configured rate limiting to 300 requests per 60 seconds per IP and domain.",
       ],
     },
   ],

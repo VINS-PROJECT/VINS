@@ -164,11 +164,9 @@ const sections = [
     title: "Data Security",
 
     paragraphs: [
-      "Reasonable efforts are made to maintain a reliable website and reduce unnecessary information collection.",
+      "We implement security measures designed to protect the platform and its visitors, including HTTPS encryption, HTTP security headers, network-level rate limiting, and regular software dependency audits.",
 
-      "However, no method of internet transmission or electronic storage can be guaranteed to be completely secure.",
-
-      "Visitors should avoid submitting passwords, financial information, identity documents, or other sensitive personal information through general contact channels.",
+      "Security controls are periodically reviewed and updated to reduce potential risks. However, no method of electronic transmission or storage can guarantee absolute security.",
     ],
   },
 
