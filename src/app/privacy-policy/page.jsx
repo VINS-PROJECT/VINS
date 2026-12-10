@@ -16,7 +16,14 @@ import {
 
 const SITE_NAME = "VINS Portfolio 2027";
 
-const LAST_UPDATED = "2026-12-06";
+const LAST_UPDATED = "2026-12-10";
+
+const privacyResources = [
+  { name: "Cloudflare Privacy Policy", href: "https://www.cloudflare.com/privacypolicy/" },
+  { name: "Cloudflare Cookie Documentation", href: "https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/" },
+  { name: "Netlify Privacy Statement", href: "https://www.netlify.com/privacy/" },
+  { name: "Formspree Privacy Policy", href: "https://formspree.io/legal/privacy-policy/" },
+];
 
 
 /* ========================================
@@ -34,7 +41,7 @@ const sections = [
 
       "This Privacy Policy explains how information may be collected, processed, and handled when you visit the website or communicate with its owner.",
 
-      "This policy covers information handled through this website, including its contact form. Third-party providers also maintain their own privacy policies.",
+      "This policy covers information handled through this website, including its network infrastructure, security services, and contact form. VINS uses Cloudflare for DNS, content delivery and network security, Netlify for hosting, and Formspree for contact submissions. These providers also maintain their own privacy policies.",
     ],
   },
 
@@ -68,13 +75,15 @@ const sections = [
         title: "Technical information",
 
         description:
-          "Hosting, infrastructure, and contact form providers may process technical information, including:",
+          "Cloudflare, Netlify, and other infrastructure or contact form providers may process technical information necessary to deliver and protect the website, including:",
 
         items: [
           "Internet Protocol (IP) addresses.",
           "Browser and device information.",
           "Requested pages and access timestamps.",
           "Technical error and server logs.",
+          "Request headers, network information, and security event records.",
+          "Approximate location inferred from IP addresses and signals used to identify automated or potentially abusive traffic.",
         ],
       },
 
@@ -112,6 +121,8 @@ const sections = [
       "Maintaining website functionality and reliability.",
       "Remembering accessibility preferences locally.",
       "Identifying technical issues, spam, abusive submissions, and security incidents.",
+      "Delivering content through a content delivery network and managing network traffic.",
+      "Detecting automated traffic, applying firewall and rate limiting rules, and verifying browser requests when necessary.",
       "Improving the overall browsing experience.",
       "Meeting applicable legal obligations.",
     ],
@@ -123,7 +134,7 @@ const sections = [
     title: "Cookies, Local Storage and Analytics",
 
     paragraphs: [
-      "Cookies and similar technologies may be used by hosting infrastructure or integrated services to support website functionality.",
+      "Cookies and similar technologies may be used by hosting infrastructure or integrated services to support website functionality and security.",
 
       "The Accessibility Menu uses browser local storage to remember selected accessibility preferences across visits.",
 
@@ -133,7 +144,22 @@ const sections = [
 
       "When a maintenance notice is enabled, browser session storage may remember that you have dismissed it during the current session.",
 
-      "If additional analytics, tracking, or advertising services are introduced, this policy should be updated to describe their purposes and information handling practices.",
+      "Cloudflare may use security cookies and browser verification scripts depending on the security features enabled and the nature of a request. These technologies help distinguish automated traffic from legitimate visitors and remember completed security checks.",
+
+      "Security-related traffic statistics may be available through infrastructure dashboards. This policy does not describe a separate visitor analytics or advertising integration. If such services are introduced, their purposes and information handling practices should be disclosed in an updated policy.",
+
+      "You can manage cookies and local storage through your browser settings. Restricting security cookies or verification scripts may result in repeated challenges or difficulty accessing some pages.",
+    ],
+
+    groups: [
+      {
+        title: "Cloudflare security cookies",
+        description: "Examples of cookies that may be used, depending on the active configuration and your visit:",
+        items: [
+          "__cf_bm — supports bot detection and management when the relevant protection is enabled.",
+          "cf_clearance — records the outcome of a security verification or challenge.",
+        ],
+      },
     ],
   },
 
@@ -149,7 +175,8 @@ const sections = [
     ],
 
     items: [
-      "Website hosting and infrastructure providers.",
+      "Cloudflare, the DNS, reverse proxy, content delivery, and network security provider.",
+      "Netlify, the website hosting and deployment provider.",
       "Formspree, the contact form processing service.",
       "Email and communication service providers.",
       "The primary contact recipient and, when selected and configured, an authorized additional recipient.",
@@ -164,7 +191,11 @@ const sections = [
     title: "Data Security",
 
     paragraphs: [
-      "We implement security measures designed to protect the platform and its visitors, including HTTPS encryption, HTTP security headers, network-level rate limiting, and regular software dependency audits.",
+      "VINS uses layered security measures designed to protect the website and its visitors, including HTTPS/TLS, DNSSEC, Cloudflare web application firewall and DDoS protection, network-level rate limiting, bot protection, HTTP security headers, and software dependency audits.",
+
+      "Content Security Policy (CSP) is used to restrict the sources from which browser resources may be loaded. Security rules may block or challenge requests considered suspicious; legitimate visitors may occasionally encounter such checks.",
+
+      "These controls apply within the scope of the relevant service. Requests sent directly to external providers, including Formspree submissions, are subject to those providers' own controls.",
 
       "Security controls are periodically reviewed and updated to reduce potential risks. However, no method of electronic transmission or storage can guarantee absolute security.",
     ],
@@ -182,7 +213,7 @@ const sections = [
 
       "Formspree may retain submitted messages in its submission history. Copies may also remain in the receiving email accounts. Retention and deletion depend on the applicable provider policies and settings.",
 
-      "Technical information processed by third-party service providers may be subject to their respective retention policies.",
+      "Network logs, security events, traffic statistics, and other technical information processed by Cloudflare, Netlify, or other service providers may be retained according to their service settings and respective policies. No fixed retention period is promised for records held by these providers.",
 
       "You may contact the website owner to ask about the retention or deletion of personal information associated with your communication.",
     ],
@@ -217,7 +248,9 @@ const sections = [
 
       "External images and documents may also be delivered by third-party services.",
 
-      "The contact form uses Formspree to process submissions. Information may be processed in the United States or other countries where the service operates.",
+      "Cloudflare provides authoritative DNS, reverse proxy, content delivery, and network security services for the website. Netlify hosts and delivers the application. Formspree processes contact form submissions.",
+
+      "These providers may process information in the United States or other countries where their infrastructure or service operations are located. Their applicable privacy policies describe their own data handling practices.",
 
       "These services operate independently and may process information according to their own privacy policies.",
 
@@ -833,19 +866,27 @@ function PolicySection({
 
 
         {section.id === "third-party-links" && (
-          <p className="wrap-anywhere">
-            For details about contact form processing, see the{" "}
-            <a
-              href="https://formspree.io/legal/privacy-policy/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Formspree Privacy Policy
-              <span className="sr-only"> (opens in a new tab)</span>
-            </a>
-            .
-          </p>
+          <div className="space-y-3">
+            <h3 className="text-base font-semibold text-foreground">
+              Service Provider Privacy Policies
+            </h3>
+
+            <ul className="list-disc space-y-2 pl-5 marker:text-foreground">
+              {privacyResources.map((resource) => (
+                <li key={resource.href} className="wrap-anywhere">
+                  <a
+                    href={resource.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-foreground underline underline-offset-4"
+                  >
+                    {resource.name}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {/* Main list */}

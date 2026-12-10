@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import ContactCaptcha from "@/components/contact/ContactCaptcha";
 
 import {
   UserRound,
@@ -725,6 +726,9 @@ function ContactForm() {
 
   const sendingRef = useRef(false);
 
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaRef = useRef(null);
+
 
   /* ========================================
      HANDLE FIELD CHANGES
@@ -814,6 +818,17 @@ function ContactForm() {
     }
 
 
+    /* Require a fresh Turnstile token */
+
+    if (!captchaToken) {
+      setNotice({
+        type: "error",
+        title: "Security verification required",
+        message: "Please complete the security verification before sending your message.",
+      });
+      return;
+    }
+
     /* Prepare submission */
 
     sendingRef.current = true;
@@ -853,6 +868,8 @@ function ContactForm() {
           source: "VINS Portfolio 2027",
 
           _gotcha: honeypot,
+
+          "cf-turnstile-response": captchaToken,
         }),
       });
 
@@ -874,7 +891,13 @@ function ContactForm() {
       /* Handle submission errors */
 
       if (!response.ok) {
-        throw new Error("Submission failed");
+        setNotice({
+          type: "error",
+          title: "Unable to send message",
+          message:
+            "Your submission was not accepted. Please complete a new security verification and try again, or contact us directly by email.",
+        });
+        return;
       }
 
 
@@ -898,9 +921,11 @@ function ContactForm() {
       });
 
     } finally {
+      // Turnstile tokens are single-use. Refresh after every request.
+      setCaptchaToken("");
       sendingRef.current = false;
-
       setSending(false);
+      captchaRef.current?.reset();
     }
   }
 
@@ -1035,6 +1060,14 @@ function ContactForm() {
 
         </fieldset>
 
+        {/* Cloudflare Turnstile CAPTCHA */}
+        <div className="mt-5">
+          <ContactCaptcha
+            widgetRef={captchaRef}
+            onVerify={setCaptchaToken}
+          />
+        </div>
+
 
         {/* ========================================
             SUBMIT BUTTON
@@ -1044,7 +1077,7 @@ function ContactForm() {
           type="submit"
 
           disabled={
-            sending || !FORM_ENDPOINT
+            sending || !FORM_ENDPOINT || !captchaToken
           }
 
           aria-describedby="contact-form-note"
@@ -1104,7 +1137,9 @@ function ContactForm() {
         >
           Your message is processed through Formspree
           and forwarded to the configured email
-          recipients. No email application is required.
+          recipients. Cloudflare Turnstile verifies the
+          submission before processing. No email application
+          is required.
         </p>
 
 
