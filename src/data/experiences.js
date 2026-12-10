@@ -10,7 +10,7 @@
 
 const logos = {
   namura:
-    "Logo/Experience/Namura-Property.png",
+    "/Logo/Experience/Namura-Property.png",
 
   telkom:
     "https://www.telkom.co.id/minio/show/data/image_upload/page/1594112895830_compress_PNG%20Icon%20Telkom.png",
@@ -21,16 +21,17 @@ const logos = {
   dicoding:
     "https://dicoding-web-img.sgp1.cdn.digitaloceanspaces.com/original/commons/dicoding-logo-full.png",
 
-  itera:
-    "https://www.itera.ac.id/wp-content/uploads/2018/03/logo-itera.png",
+  digistar:
+    "/Logo/Experience/Digistar-Class.png",
+
+  dppi:
+    "/Logo/Experience/DPPI.png",
+
+  llf:
+    "/Logo/Experience/Lampung-Leadership-Forum.png",
 
   pmk:
     "https://km-itera.com/storage/ormawa_images/cdvKkuBcHulQSSmvbD2hMWTqOhz3ET7QhlS36JBQ.jpg",
-
-  hmif:
-    "https://km-itera.com/storage/ormawa_images/VRh2vTcAFZypQATnka1KgkZkBMTb0r8ujVP3tgqw.png",
-
-  pplk: null,
 };
 
 
@@ -241,14 +242,107 @@ export const professional = [
 
 export const organizational = [
   {
+    id: "digistar-class-manager",
+    type: "organization",
+
+    title: "Class Manager",
+    company: "Digistar Class Telkom Indonesia",
+
+    period: "Aug 2024 — Oct 2024",
+    location: null,
+    employmentType: null,
+
+    logo: logos.digistar,
+
+    current: false,
+    featured: false,
+
+    skills: [
+      "Leadership",
+      "Class Management",
+      "Communication",
+      "Team Coordination",
+      "Program Management",
+    ],
+
+    desc: [
+      "Managed Digistar Class activities focused on developing participants' soft skills and hard skills.",
+      "Coordinated class activities and supported communication among program participants.",
+      "Supported the implementation of learning and professional development activities.",
+    ],
+  },
+
+  {
+    id: "dppi-member",
+    type: "organization",
+
+    title: "Member",
+    company: "Duta Potensi Pemuda Indonesia",
+
+    period: "Apr 2024 — Dec 2024",
+    location: null,
+    employmentType: null,
+
+    logo: logos.dppi,
+
+    current: false,
+    featured: false,
+
+    skills: [
+      "Program Development",
+      "Human Resources",
+      "Teamwork",
+      "Communication",
+      "Organizational Management",
+    ],
+
+    desc: [
+      "Designed and developed programs aligned with the organization's goals, vision, and mission.",
+      "Supported the implementation of organizational programs and activities.",
+      "Collaborated with team members to achieve organizational objectives.",
+    ],
+  },
+
+  {
+    id: "lampung-leadership-forum",
+    type: "organization",
+
+    title: "Member",
+    company: "Lampung Leadership Forum",
+
+    period: "2024",
+    location: "Lampung, Indonesia",
+    employmentType: null,
+
+    logo: logos.llf,
+
+    current: false,
+    featured: false,
+
+    skills: [
+      "Event Management",
+      "Event Planning",
+      "Communication",
+      "Team Coordination",
+      "Time Management",
+    ],
+
+    desc: [
+      "Developed the event rundown for Lampung Leadership Forum 2024.",
+      "Coordinated audiences, speakers, and performers throughout event sessions.",
+      "Supported event preparation and execution according to the established schedule.",
+    ],
+  },
+
+  {
     id: "pmk-public-relations",
     type: "organization",
 
-    title: "Celebration Head of Public Relations",
-    company: "PMK ITERA",
+    title: "Head of Public Relations",
+    company: "PMK ITERA Easter Celebration",
 
     period: "2023",
-    location: null,
+    location: "Lampung, Indonesia",
     employmentType: null,
 
     logo: logos.pmk,
@@ -256,88 +350,19 @@ export const organizational = [
     current: false,
     featured: false,
 
-    skills: [],
-    desc: [],
-  },
+    skills: [
+      "Public Relations",
+      "Leadership",
+      "Communication",
+      "Event Management",
+      "Team Coordination",
+    ],
 
-  {
-    id: "practicum-computers-software",
-    type: "organization",
-
-    title: "Practicum Assistant",
-    company: "Introduction to Computers & Software",
-
-    period: "2022 — 2023",
-    location: null,
-    employmentType: null,
-
-    logo: logos.itera,
-
-    current: false,
-    featured: false,
-
-    skills: [],
-    desc: [],
-  },
-
-  {
-    id: "practicum-programming-algorithms",
-    type: "organization",
-
-    title: "Practicum Assistant",
-    company: "Programming Algorithms",
-
-    period: "2022 — 2023",
-    location: null,
-    employmentType: null,
-
-    logo: logos.itera,
-
-    current: false,
-    featured: false,
-
-    skills: [],
-    desc: [],
-  },
-
-  {
-    id: "pplk-backend-developer",
-    type: "organization",
-
-    title: "Backend Developer",
-    company: "PPLK ITERA",
-
-    period: "2022",
-    location: null,
-    employmentType: null,
-
-    logo: logos.pplk,
-
-    current: false,
-    featured: false,
-
-    skills: [],
-    desc: [],
-  },
-
-  {
-    id: "hmif-vice-chair",
-    type: "organization",
-
-    title: "Vice Chair",
-    company: "HMIF ITERA Christmas Event",
-
-    period: "2022",
-    location: null,
-    employmentType: null,
-
-    logo: logos.hmif,
-
-    current: false,
-    featured: false,
-
-    skills: [],
-    desc: [],
+    desc: [
+      "Established effective communication flows throughout event preparation and execution.",
+      "Coordinated public relations activities with the organizing committee.",
+      "Supported communication and information distribution during the Easter Celebration.",
+    ],
   },
 ];
 

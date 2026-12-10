@@ -12,7 +12,7 @@ import { Icon } from "@iconify/react";
 ======================================== */
 
 const LOGO = "/icons/VINS-White.svg";
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 
 const socials = [
   {

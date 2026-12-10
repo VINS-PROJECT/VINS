@@ -24,6 +24,65 @@ export const metadata = {
 ======================================== */
 
 const CURRENT_RELEASE = {
+  version: "1.0.1",
+  name: "VINS Portfolio 2027 — Security & Infrastructure Update",
+  date: null,
+  description:
+    "A maintenance update focused on infrastructure security, DNS reliability, SEO, and fixes to the portfolio experience.",
+  groups: [
+    {
+      type: "Added",
+      changes: [
+        "Integrated Cloudflare DNS and reverse proxy services while retaining Netlify hosting.",
+        "Added Cloudflare Universal SSL and DNSSEC configuration.",
+        "Added Cloudflare custom security rules and rate limiting configuration.",
+        "Configured bot protection and AI crawler preferences.",
+        "Added a dedicated Accessibility Statement route.",
+        "Added a dynamic XML sitemap for public pages, project details, and articles.",
+        "Added a robots.txt configuration with a sitemap reference.",
+      ],
+    },
+    {
+      type: "Improved",
+      changes: [
+        "Updated organizational experience data to reflect the selected organizations.",
+        "Updated and aligned React-PDF and PDF.js package versions.",
+        "Modernized the ESLint configuration for Next.js 16.",
+        "Prepared GitHub Actions configuration for automated dependency, lint, and build checks.",
+        "Configured caching preferences to preserve Next.js and Netlify page handling.",
+      ],
+    },
+    {
+      type: "Fixed",
+      changes: [
+        "Resolved the redirect loop associated with the previous Netlify rate limiting configuration.",
+        "Restored the missing accessibility route in the local production build.",
+        "Resolved the missing sitemap route in the local production build.",
+        "Resolved reported ESLint errors and warnings in the PDF preview configuration.",
+      ],
+    },
+    {
+      type: "Changed",
+      changes: [
+        "Migrated authoritative DNS management from Netlify DNS to Cloudflare.",
+        "Moved network-level rate limiting configuration from Netlify to Cloudflare.",
+        "Enabled Cloudflare proxying for the root domain and www subdomain.",
+      ],
+    },
+    {
+      type: "Security",
+      changes: [
+        "Validated DNSSEC responses using Cloudflare and Google public DNS resolvers.",
+        "Verified HTTPS access and canonical redirects without redirect loops.",
+        "Verified HTTP security headers on the production homepage.",
+        "Retained Content Security Policy in Report-Only mode pending compatibility testing and enforcement.",
+      ],
+    },
+  ],
+};
+
+
+const PREVIOUS_RELEASE = {
   version: "1.0.0",
 
   name: "VINS Portfolio 2027",
@@ -45,7 +104,7 @@ const CURRENT_RELEASE = {
         "Introduced a dedicated professional and organizational Experience page.",
         "Added education, expertise, and achievements sections to the About page.",
         "Added category filters and expandable certification results.",
-        "Added network-level rate limiting through Netlify.",
+        "Initially configured network-level rate limiting through Netlify (superseded in v1.0.1).",
         "Configured HTTP security headers and a Content Security Policy.",
       ],
     },
@@ -100,7 +159,7 @@ const CURRENT_RELEASE = {
       changes: [
         "Resolved all five vulnerabilities identified in the initial npm audit.",
         "Achieved zero reported vulnerabilities across production and development dependencies.",
-        "Configured rate limiting to 300 requests per 60 seconds per IP and domain.",
+        "Initially configured rate limiting at 300 requests per 60 seconds per IP and domain (later removed).",
       ],
     },
   ],
@@ -108,10 +167,11 @@ const CURRENT_RELEASE = {
 
 
 /* ========================================
-   PREVIOUS GENERATIONS
+   PREVIOUS RELEASES
 ======================================== */
 
 const ARCHIVED_RELEASES = [
+  PREVIOUS_RELEASE,
   {
     version: "5.0.0",
 
@@ -283,7 +343,7 @@ function ChangelogHeader() {
    RELEASE DATE
 ======================================== */
 
-function ReleaseDate({ date }) {
+function ReleaseDate({ date, archived = false }) {
   const formattedDate = formatDate(date);
 
   if (!formattedDate) {
@@ -295,7 +355,7 @@ function ReleaseDate({ date }) {
           text-muted
         "
       >
-        In development
+        {archived ? "Release date not recorded" : "In development"}
       </span>
     );
   }
@@ -544,7 +604,7 @@ function ChangeGroup({ group }) {
    RELEASE ENTRY
 ======================================== */
 
-function ReleaseEntry({ release }) {
+function ReleaseEntry({ release, archived = false }) {
   const totalChanges = countChanges(release);
 
   return (
@@ -585,7 +645,7 @@ function ReleaseEntry({ release }) {
         </h3>
 
         <div className="mt-2">
-          <ReleaseDate date={release.date} />
+          <ReleaseDate date={release.date} archived={archived} />
         </div>
 
         <p
@@ -744,7 +804,7 @@ function ArchivedReleases() {
         id="archive-title"
         className="heading-lg"
       >
-        Previous Generations
+        Previous Releases
       </h2>
 
       <p
@@ -758,8 +818,7 @@ function ArchivedReleases() {
           md:text-base
         "
       >
-        An archive of earlier portfolio versions
-        before the VINS Portfolio 2027 redesign.
+        An archive of previous VINS Portfolio releases and earlier portfolio generations.
       </p>
 
 
@@ -859,6 +918,7 @@ function ArchivedReleases() {
             <ReleaseEntry
               key={`${release.version}-${release.date}`}
               release={release}
+              archived
             />
           ))}
         </ol>

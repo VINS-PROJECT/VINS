@@ -316,7 +316,7 @@ export default function AccessibilityMenu() {
           mb-[8px]
 
           w-[min(360px,calc(100vw_-_32px))]
-          max-h-[calc(100dvh_-_160px_-_env(safe-area-inset-bottom))]
+          accessibility-panel
 
           overflow-y-auto
           overscroll-contain

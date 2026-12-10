@@ -72,9 +72,9 @@ export const metadata = {
   },
 
   icons: {
-    icon: "/icon/favicon.ico",
-    shortcut: "/icon/favicon.ico",
-    apple: "/icon/apple-touch-icon.png",
+    icon: "/icons/VINS-White-Single.ico",
+    shortcut: "/icons/favicon.ico",
+    apple: "/icons/VINS-White-Single.png",
   },
 
   openGraph: {
